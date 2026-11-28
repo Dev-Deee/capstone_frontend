@@ -43,7 +43,7 @@ async function request<T>(
 
   let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
 
-  if (res.status === 401 || res.status === 403 && auth) {
+  if ((res.status === 401 || res.status === 403) && auth) {
     // Access token likely expired — try refreshing once before giving up.
     const refreshToken = getRefreshToken();
     if (refreshToken) {
@@ -153,7 +153,7 @@ export const authApi = {
 
   verifyEmail: (token: string) =>
     request<void>(`/api/auth/verify-email?token=${encodeURIComponent(token)}`, {
-      method: "GET",
+      method: "POST",
     }, false),
 
   getDevices: () => request<any[]>("/api/auth/devices"),
@@ -545,7 +545,19 @@ export interface ReviewRow {
   attempts: ReviewAttempt[];
 }
 
+// One assignment in the institution-wide review list (SUPER_ADMIN only).
+export interface AssignmentOverviewRow {
+  publicId: string; title: string; status: "DRAFT" | "OPEN" | "PUBLISHED" | "CLOSED";
+  deadline: string; publishAt: string | null;
+  cohortPublicId: string; cohortName: string;
+  subjectPublicId: string; subjectName: string;
+  facilitatorPublicId: string; facilitatorName: string;
+  waiting: number; gradesReleasedAt: string | null;
+}
+
 export const reviewApi = {
+  // Every assignment in the institution with its waiting-for-review count (SUPER_ADMIN).
+  overview: () => request<AssignmentOverviewRow[]>("/api/assignments/review-overview"),
   list: (assignmentPublicId: string) =>
     request<ReviewRow[]>(`/api/assignments/${assignmentPublicId}/submissions`),
   review: (submissionPublicId: string, body: {
@@ -656,6 +668,19 @@ export const notificationApi = {
   unreadCount: () => request<{ count: number }>("/api/notifications/unread-count"),
   markRead: (publicId: string) => request<AppNotification>(`/api/notifications/${publicId}/read`, { method: "PATCH" }),
   markAllRead: () => request<{ updated: number }>("/api/notifications/read-all", { method: "POST" }),
+};
+
+// --- Web Push (installed-app notifications) ---
+export const pushApi = {
+  // enabled=false when the server has no VAPID keys configured.
+  publicKey: () => request<{ enabled: boolean; publicKey: string | null }>("/api/push/public-key"),
+  subscribe: (subscription: PushSubscriptionJSON) =>
+    request<{ publicId: string; createdAt: string }>("/api/push/subscriptions", {
+      method: "POST",
+      body: JSON.stringify(subscription),
+    }),
+  unsubscribe: (endpoint: string) =>
+    request<void>("/api/push/subscriptions", { method: "DELETE", body: JSON.stringify({ endpoint }) }),
 };
 
 // --- Messages (1:1, polled; scoped to the current institution) ---
