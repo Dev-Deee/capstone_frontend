@@ -43,7 +43,7 @@ async function request<T>(
 
   let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
 
-  if (res.status === 401 || res.status === 403 && auth) {
+  if ((res.status === 401 || res.status === 403) && auth) {
     // Access token likely expired — try refreshing once before giving up.
     const refreshToken = getRefreshToken();
     if (refreshToken) {
