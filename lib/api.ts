@@ -43,7 +43,7 @@ async function request<T>(
 
   let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
 
-  if (res.status === 401 || res.status === 403 && auth) {
+  if ((res.status === 401 || res.status === 403) && auth) {
     // Access token likely expired — try refreshing once before giving up.
     const refreshToken = getRefreshToken();
     if (refreshToken) {
@@ -153,7 +153,7 @@ export const authApi = {
 
   verifyEmail: (token: string) =>
     request<void>(`/api/auth/verify-email?token=${encodeURIComponent(token)}`, {
-      method: "GET",
+      method: "POST",
     }, false),
 
   getDevices: () => request<any[]>("/api/auth/devices"),
@@ -545,7 +545,19 @@ export interface ReviewRow {
   attempts: ReviewAttempt[];
 }
 
+// One assignment in the institution-wide review list (SUPER_ADMIN only).
+export interface AssignmentOverviewRow {
+  publicId: string; title: string; status: "DRAFT" | "OPEN" | "PUBLISHED" | "CLOSED";
+  deadline: string; publishAt: string | null;
+  cohortPublicId: string; cohortName: string;
+  subjectPublicId: string; subjectName: string;
+  facilitatorPublicId: string; facilitatorName: string;
+  waiting: number; gradesReleasedAt: string | null;
+}
+
 export const reviewApi = {
+  // Every assignment in the institution with its waiting-for-review count (SUPER_ADMIN).
+  overview: () => request<AssignmentOverviewRow[]>("/api/assignments/review-overview"),
   list: (assignmentPublicId: string) =>
     request<ReviewRow[]>(`/api/assignments/${assignmentPublicId}/submissions`),
   review: (submissionPublicId: string, body: {
@@ -656,6 +668,65 @@ export const notificationApi = {
   unreadCount: () => request<{ count: number }>("/api/notifications/unread-count"),
   markRead: (publicId: string) => request<AppNotification>(`/api/notifications/${publicId}/read`, { method: "PATCH" }),
   markAllRead: () => request<{ updated: number }>("/api/notifications/read-all", { method: "POST" }),
+};
+
+// --- Web Push (installed-app notifications) ---
+export const pushApi = {
+  // enabled=false when the server has no VAPID keys configured.
+  publicKey: () => request<{ enabled: boolean; publicKey: string | null }>("/api/push/public-key"),
+  subscribe: (subscription: PushSubscriptionJSON) =>
+    request<{ publicId: string; createdAt: string }>("/api/push/subscriptions", {
+      method: "POST",
+      body: JSON.stringify(subscription),
+    }),
+  unsubscribe: (endpoint: string) =>
+    request<void>("/api/push/subscriptions", { method: "DELETE", body: JSON.stringify({ endpoint }) }),
+};
+
+// --- Messages (1:1, polled; scoped to the current institution) ---
+export interface PersonRef { publicId: string; name: string; roles: string[]; profileImageUrl: string | null }
+export interface Conversation {
+  publicId: string; other: PersonRef; lastMessagePreview: string | null; lastMessageAt: string | null;
+  lastMessageFromMe: boolean; unreadCount: number; canSend: boolean;
+}
+export interface ChatMessage {
+  publicId: string; senderPublicId: string; senderName: string; mine: boolean; body: string; createdAt: string;
+}
+export interface MessagePage { items: ChatMessage[]; hasMore: boolean }
+
+export const messageApi = {
+  conversations: () => request<Conversation[]>("/api/conversations"),
+  unreadCount: () => request<{ count: number }>("/api/conversations/unread-count"),
+  contacts: (q = "") => request<PersonRef[]>(`/api/conversations/contacts?q=${encodeURIComponent(q)}`),
+  start: (userPublicId: string) =>
+    request<Conversation>("/api/conversations", { method: "POST", body: JSON.stringify({ userPublicId }) }),
+  get: (publicId: string) => request<Conversation>(`/api/conversations/${publicId}`),
+  messages: (publicId: string, opts: { before?: string; after?: string; size?: number } = {}) => {
+    const qs = new URLSearchParams();
+    if (opts.before) qs.set("before", opts.before);
+    if (opts.after) qs.set("after", opts.after);
+    qs.set("size", String(opts.size ?? 30));
+    return request<MessagePage>(`/api/conversations/${publicId}/messages?${qs}`);
+  },
+  send: (publicId: string, body: string) =>
+    request<ChatMessage>(`/api/conversations/${publicId}/messages`, { method: "POST", body: JSON.stringify({ body }) }),
+  markRead: (publicId: string) => request<Conversation>(`/api/conversations/${publicId}/read`, { method: "POST" }),
+};
+
+// --- Announcements (staff → cohorts; students read) ---
+export interface Announcement {
+  publicId: string; title: string; body: string; authorName: string; authorPublicId: string;
+  cohorts: { publicId: string; name: string }[]; createdAt: string; canDelete: boolean;
+}
+export interface AnnouncementPage { items: Announcement[]; page: number; size: number; total: number; hasMore: boolean }
+
+export const announcementApi = {
+  feed: (page = 0, size = 20) => request<AnnouncementPage>(`/api/announcements/mine?page=${page}&size=${size}`),
+  sent: (page = 0, size = 20) => request<AnnouncementPage>(`/api/announcements/sent?page=${page}&size=${size}`),
+  audiences: () => request<{ publicId: string; name: string }[]>("/api/announcements/audiences"),
+  post: (data: { title: string; body: string; cohortPublicIds: string[] }) =>
+    request<Announcement>("/api/announcements", { method: "POST", body: JSON.stringify(data) }),
+  remove: (publicId: string) => request<void>(`/api/announcements/${publicId}`, { method: "DELETE" }),
 };
 
 // --- Platform console (platform admins only) ---

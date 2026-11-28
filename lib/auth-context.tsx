@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { authApi, getAccessToken, setTokens, clearTokens, type AuthResponse } from "./api";
+import { disablePushOnSignOut } from "./pwa";
 
 interface AuthState {
   isAuthenticated: boolean;
@@ -41,6 +42,21 @@ export function homeFor(roles: string[], platformAdmin = false): string {
   if (roles.includes("FACILITATOR")) return "/dashboard/facilitator";
   if (roles.includes("STUDENT")) return "/dashboard/student";
   return platformAdmin ? "/dashboard/platform" : "/login";
+}
+
+// Which dashboard areas a session may open. Holding any qualifying role is
+// enough; a super admin may also use the admin pages. Shared pages
+// (messages, notifications, new institution) are open to everyone signed in.
+export function canOpenDashboardPath(pathname: string, roles: string[], platformAdmin = false): boolean {
+  const area = pathname.split("/")[2];
+  switch (area) {
+    case "super-admin": return roles.includes("SUPER_ADMIN");
+    case "admin": return roles.includes("ADMIN") || roles.includes("SUPER_ADMIN");
+    case "facilitator": return roles.includes("FACILITATOR");
+    case "student": return roles.includes("STUDENT");
+    case "platform": return platformAdmin;
+    default: return true;
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -84,6 +100,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout(returnTo?: string) {
+    // While still signed in: this device stops getting this account's push notifications.
+    await disablePushOnSignOut();
     try {
       await authApi.logout();
     } catch {

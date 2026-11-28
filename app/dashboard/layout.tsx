@@ -2,15 +2,17 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
+import { usePathname, useRouter } from "next/navigation";
+import { canOpenDashboardPath, homeFor, useAuth } from "@/lib/auth-context";
 import { userApi } from "@/lib/api";
 import InstitutionSwitcher from "@/components/InstitutionSwitcher";
 import ThemeToggle from "@/components/ThemeToggle";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import { useUnreadCount } from "@/components/notifications/useUnreadCount";
+import InstallAppButton from "@/components/pwa/InstallAppButton";
+import { useMessageUnread } from "@/components/messages/useMessageUnread";
 
-type IconName = "home" | "book" | "settings" | "people" | "calendar" | "building" | "layers" | "mail" | "classes" | "chart" | "globe";
+type IconName = "home" | "book" | "settings" | "people" | "calendar" | "building" | "layers" | "mail" | "classes" | "chart" | "globe" | "check" | "chat";
 
 interface NavItem {
   href: string;
@@ -18,16 +20,21 @@ interface NavItem {
   icon: IconName;
 }
 
+// Direct messages and announcements: every institution role, not the platform console.
+const MESSAGES: NavItem = { href: "/dashboard/messages", label: "Messages", icon: "chat" };
+
 const NAV_BY_ROLE: Record<string, NavItem[]> = {
   STUDENT: [
     { href: "/dashboard/student", label: "Dashboard", icon: "home" },
     { href: "/dashboard/student/learning", label: "My Learning", icon: "book" },
+    MESSAGES,
     { href: "/dashboard/student/profile", label: "Account Settings", icon: "settings" },
   ],
   FACILITATOR: [
     { href: "/dashboard/facilitator", label: "Overview", icon: "home" },
     { href: "/dashboard/facilitator/classes", label: "My Classes", icon: "classes" },
     { href: "/dashboard/facilitator/courses", label: "Courses", icon: "book" },
+    MESSAGES,
     { href: "/dashboard/facilitator/analytics", label: "Analytics", icon: "chart" },
     { href: "/dashboard/facilitator/profile", label: "Account Settings", icon: "settings" },
   ],
@@ -38,9 +45,11 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/admin/cohorts", label: "Cohorts & Subjects", icon: "layers" },
     { href: "/dashboard/admin/courses", label: "Courses", icon: "book" },
     { href: "/dashboard/admin/attendance", label: "Attendance", icon: "calendar" },
+    MESSAGES,
   ],
   PLATFORM: [
     { href: "/dashboard/platform", label: "Platform", icon: "globe" },
+    { href: "/dashboard/platform/account", label: "Account", icon: "settings" },
   ],
   SUPER_ADMIN: [
     { href: "/dashboard/super-admin", label: "Home", icon: "home" },
@@ -48,9 +57,11 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/super-admin/institution", label: "Institution", icon: "building" },
     { href: "/dashboard/super-admin/cohorts", label: "Cohorts & Subjects", icon: "layers" },
     { href: "/dashboard/super-admin/courses", label: "Courses", icon: "book" },
+    { href: "/dashboard/super-admin/assignments", label: "Assignments", icon: "check" },
     { href: "/dashboard/super-admin/invites", label: "Invites", icon: "mail" },
     { href: "/dashboard/super-admin/users", label: "Users & Roles", icon: "people" },
     { href: "/dashboard/admin/attendance", label: "Attendance", icon: "calendar" },
+    MESSAGES,
   ],
 };
 
@@ -91,6 +102,8 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
   mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6 8.5-6" /></>,
   classes: <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>,
   chart: <><path d="M3 3v18h18" /><path d="M7 15v2M11 11v6M15 7v10M19 12v5" /></>,
+  check: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 3.5V5h6V3.5" /><path d="m8.5 13 2.5 2.5 4.5-5" /></>,
+  chat: <><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z" /><path d="M8.5 10.5h7M8.5 13.5h4.5" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" /></>,
 };
 
@@ -133,11 +146,21 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // One poller for every bell. A platform admin outside any institution has
   // no institution to be notified in.
   const unread = useUnreadCount(!isLoading && !(roles.length === 0 && platformAdmin));
+  const unreadMessages = useMessageUnread(!isLoading && roles.length > 0);
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 
-  if (isLoading) {
+  // Another role's area (e.g. a student typing /dashboard/super-admin): go
+  // home instead of rendering that page's shell. The API refuses the data
+  // either way; this keeps the screens honest.
+  const router = useRouter();
+  const allowed = canOpenDashboardPath(pathname, roles, platformAdmin);
+  useEffect(() => {
+    if (!isLoading && !allowed) router.replace(homeFor(roles, platformAdmin));
+  }, [isLoading, allowed, roles, platformAdmin, router]);
+
+  if (isLoading || !allowed) {
     return <div className="min-h-screen flex items-center justify-center text-gray-400 text-sm">Loading…</div>;
   }
 
@@ -212,6 +235,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <Icon name={item.icon} />
                 </span>
                 {item.label}
+                {item.href === MESSAGES.href && unreadMessages > 0 && (
+                  <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white"
+                    aria-label={`${unreadMessages} unread`}>
+                    {unreadMessages > 99 ? "99+" : unreadMessages}
+                  </span>
+                )}
               </Link>
             );
           })}
@@ -238,6 +267,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             <span className="text-xs text-blue-100/70">Dark mode</span>
             <ThemeToggle tone="onDark" />
           </div>
+          <InstallAppButton />
           <button
             onClick={() => logout()}
             className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100/80 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white"
