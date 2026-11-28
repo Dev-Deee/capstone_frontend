@@ -26,7 +26,7 @@ export function platformAdmin(): { email: string; password: string } | null {
 }
 
 // Unique per run so runs never collide and the database never needs resetting.
-export const RUN = Date.now().toString(36);
+export const RUN = process.env.E2E_RUN ?? Date.now().toString(36);
 
 // Meets the app's password rules (length, upper, lower, digit, symbol).
 export const PASSWORD = `E2e-${RUN}-Pass!9`;
