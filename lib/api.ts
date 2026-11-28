@@ -153,7 +153,7 @@ export const authApi = {
 
   verifyEmail: (token: string) =>
     request<void>(`/api/auth/verify-email?token=${encodeURIComponent(token)}`, {
-      method: "GET",
+      method: "POST",
     }, false),
 
   getDevices: () => request<any[]>("/api/auth/devices"),
