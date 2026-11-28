@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useAuth } from "@/lib/auth-context";
+import { usePathname, useRouter } from "next/navigation";
+import { canOpenDashboardPath, homeFor, useAuth } from "@/lib/auth-context";
 import { userApi } from "@/lib/api";
 import InstitutionSwitcher from "@/components/InstitutionSwitcher";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -137,7 +137,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   // Close the mobile drawer whenever the route changes.
   useEffect(() => { setMobileOpen(false); }, [pathname]);
 
-  if (isLoading) {
+  // Another role's area (e.g. a student typing /dashboard/super-admin): go
+  // home instead of rendering that page's shell. The API refuses the data
+  // either way; this keeps the screens honest.
+  const router = useRouter();
+  const allowed = canOpenDashboardPath(pathname, roles, platformAdmin);
+  useEffect(() => {
+    if (!isLoading && !allowed) router.replace(homeFor(roles, platformAdmin));
+  }, [isLoading, allowed, roles, platformAdmin, router]);
+
+  if (isLoading || !allowed) {
     return <div className="min-h-screen flex items-center justify-center text-gray-400 text-sm">Loading…</div>;
   }
 
