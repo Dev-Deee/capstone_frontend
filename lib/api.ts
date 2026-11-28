@@ -43,7 +43,7 @@ async function request<T>(
 
   let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
 
-  if (res.status === 401 || res.status === 403 && auth) {
+  if ((res.status === 401 || res.status === 403) && auth) {
     // Access token likely expired — try refreshing once before giving up.
     const refreshToken = getRefreshToken();
     if (refreshToken) {
@@ -153,7 +153,7 @@ export const authApi = {
 
   verifyEmail: (token: string) =>
     request<void>(`/api/auth/verify-email?token=${encodeURIComponent(token)}`, {
-      method: "GET",
+      method: "POST",
     }, false),
 
   getDevices: () => request<any[]>("/api/auth/devices"),
