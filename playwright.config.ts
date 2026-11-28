@@ -11,6 +11,10 @@ import { defineConfig, devices } from "@playwright/test";
 
 const watch = !!process.env.E2E_WATCH;
 
+// One id per run, shared by the setup step and every worker process (each
+// imports the helpers separately), so generated names and passwords match.
+process.env.E2E_RUN ??= Date.now().toString(36);
+
 export default defineConfig({
   testDir: "./e2e",
   // One journey builds on the last (sign up → invite → message …), so run in order.
@@ -33,8 +37,11 @@ export default defineConfig({
     screenshot: "only-on-failure",
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
-    // Phone-sized smoke pass; the journey suite runs on desktop only.
-    { name: "mobile", use: { ...devices["Pixel 7"], channel: "chrome" }, testMatch: /smoke\.spec\.ts/ },
+    // Builds the shared school the feature specs sign in to (features/*.spec.ts).
+    { name: "setup", testMatch: /school\.setup\.ts/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"], channel: "chrome" }, dependencies: ["setup"] },
+    // Phone-sized pass over the public pages and the phone-specific checks.
+    { name: "mobile", use: { ...devices["Pixel 7"], channel: "chrome" }, testMatch: /(smoke|mobile)\.spec\.ts/,
+      dependencies: ["setup"] },
   ],
 });

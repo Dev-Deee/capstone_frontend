@@ -17,8 +17,41 @@ invites, real messages. They complement the backend's unit and integration tests
   review → every page for each role opens → platform admin signs in → a student's admin
   API calls are refused → a student typing an admin URL is turned away.
 
+- **school.setup.ts** builds one staffed school through the API before the feature
+  specs run: founder, a cohort-scoped admin, two facilitators, two students, two
+  cohorts, a subject and an admin role. Each feature spec signs in as whoever it needs
+  (`as("student")`), so the specs don't depend on each other.
+- **features/** — one file per area, driving the screens and checking the API refuses
+  what the screens hide:
+  - `auth` — sign-in per role, email verification, forgot/reset password, lockout after
+    5 wrong passwords, change password, weak passwords, sign-out revokes the session,
+    devices, forged/edited tokens.
+  - `people` — users list and filters, suspend/restore, edit, move cohort, remove, admin
+    roles, cohort-scoped admins, invite codes (one-use), facilitator assignments,
+    one-time staff invite links.
+  - `tenancy` — another school can't read or change anything (14 attempts), joining a
+    second school and switching, starting another institution, leaving, platform admin
+    suspend/reactivate, platform admin can't see inside schools.
+  - `attendance` — class session code check-in, bad codes, other-class codes, overrides
+    with reasons, closed sessions, daily resumption, QR link.
+  - `assignments` — create in the UI, drafts hidden, hand in, link validation, other
+    people's work, extension request + approval, redo, grading limits, release grades,
+    regrade with reason, institution-wide review, close early.
+  - `courses` — build with sections and a Drive link, publish, cohort visibility,
+    ownership, link validation, unpublish.
+  - `notifications` — due-soon and redo nudges (sent once, only to those who need them),
+    message notifications collapse, bell + mark read + mark all read, ownership.
+  - `messaging` — who may message whom, private conversations, body limits,
+    announcement rules and deletion, unread badge.
+  - `app-and-analytics` — offline page, nothing private cached, push switch, push
+    endpoint validation, analytics pages and their access rules.
+- **mobile.spec.ts** (phone size): the menu, main pages fit the screen, messages
+  list → thread → back.
+
 Each run creates its own school with unique names, so runs never collide and the
-database never needs resetting.
+database never needs resetting. The nudge tests need the backend started with
+`NUDGES_CRON='*/20 * * * * *'`; the offline tests need the web app started with
+`NEXT_PUBLIC_ENABLE_SW=true`.
 
 ## Running
 
