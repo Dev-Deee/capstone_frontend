@@ -9,3 +9,7 @@ next-env.d.ts
 .vercel/
 .env
 .env.local
+
+# Playwright output
+e2e-report/
+e2e-results/
