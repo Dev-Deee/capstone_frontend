@@ -33,7 +33,11 @@ test("signed-in pages are never stored for offline use", async ({ as }) => {
     }
     return urls;
   });
-  expect(cached.filter((u) => /\/dashboard|\/api\//.test(u)), "cached private pages or API responses").toEqual([]);
+  // App code (/_next/static) is the same for everyone and may be cached;
+  // pages and API responses (anything with personal data) must not be.
+  const privateUrls = cached.filter((u) => !new URL(u).pathname.startsWith("/_next/static/")
+    && /^\/(dashboard|api)(\/|$)/.test(new URL(u).pathname) || u.startsWith("http://localhost:8080/"));
+  expect(privateUrls, "cached private pages or API responses").toEqual([]);
 });
 
 test("the push switch: off by default, turns on with permission, and registers the device", async ({ as, request, tokenFor }) => {
