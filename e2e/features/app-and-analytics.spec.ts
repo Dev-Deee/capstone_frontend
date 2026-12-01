@@ -24,20 +24,38 @@ test("offline: with the network gone, pages show the offline screen instead of a
 
 test("signed-in pages are never stored for offline use", async ({ as }) => {
   const page = await as("student", "/dashboard/student");
-  await page.waitForTimeout(2000);
+  // Only a page the worker controls goes through its caching, so wait for that
+  // and browse a little; otherwise this would pass without testing anything.
+  const sw = await page.evaluate(async () => {
+    if (!("serviceWorker" in navigator)) return "unsupported";
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((r) => setTimeout(() => r(null), 15_000))]);
+    return reg ? "ready" : "not running";
+  });
+  expect(sw, "service worker (start the web app with NEXT_PUBLIC_ENABLE_SW=true)").toBe("ready");
+  await page.reload();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  for (const path of ["/dashboard/student/assignments", "/dashboard/notifications", "/dashboard/student"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle").catch(() => {});
+  }
+  await page.waitForTimeout(1000);
   const cached = await page.evaluate(async () => {
-    if (!("caches" in window)) return [];
     const urls: string[] = [];
     for (const name of await caches.keys()) {
       for (const req of await (await caches.open(name)).keys()) urls.push(req.url);
     }
     return urls;
   });
-  // App code (/_next/static) is the same for everyone and may be cached;
-  // pages and API responses (anything with personal data) must not be.
-  const privateUrls = cached.filter((u) => !new URL(u).pathname.startsWith("/_next/static/")
-    && /^\/(dashboard|api)(\/|$)/.test(new URL(u).pathname) || u.startsWith("http://localhost:8080/"));
-  expect(privateUrls, "cached private pages or API responses").toEqual([]);
+  // The worker really is caching (its offline page is there), so an empty list below means something.
+  const own = new URL(page.url()).origin;
+  expect(cached).toContain(`${own}/offline.html`);
+  // Allowlist: the offline page, icons and app code are the same for everyone.
+  // Anything else, including every API response, could hold personal data.
+  const isPublic = (u: string) => {
+    const { origin, pathname } = new URL(u);
+    return origin === own && (pathname === "/offline.html" || /^\/(_next\/static|icons)\//.test(pathname));
+  };
+  expect(cached.filter((u) => !isPublic(u)), "cached private pages or API responses").toEqual([]);
 });
 
 test("the push switch: off by default, turns on with permission, and registers the device", async ({ as, request, tokenFor }) => {
