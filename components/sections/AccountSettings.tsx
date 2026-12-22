@@ -144,7 +144,7 @@ export default function AccountSettings() {
     return name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
   }
 
-  const tabs: { id: Tab; label: string }[] = [
+  const allTabs: { id: Tab; label: string }[] = [
     { id: "info", label: "Profile" },
     { id: "phone", label: "Phone" },
     { id: "password", label: "Password" },
@@ -152,6 +152,8 @@ export default function AccountSettings() {
     { id: "devices", label: "Devices" },
     { id: "privacy", label: "Privacy" },
   ];
+  // Phone verification is switched off until an SMS provider exists: no tab, no Verify button.
+  const tabs = allTabs.filter((t) => t.id !== "phone" || profile?.phoneVerificationAvailable === true);
 
   return (
     <div className="p-6">
@@ -246,7 +248,7 @@ export default function AccountSettings() {
             </div>
           )}
 
-          {activeTab === "phone" && (
+          {activeTab === "phone" && profile?.phoneVerificationAvailable === true && (
             <div className="bg-surface rounded-xl border border-gray-200 p-6">
               <h2 className="text-sm font-semibold text-gray-900 mb-5">Phone Verification</h2>
 
