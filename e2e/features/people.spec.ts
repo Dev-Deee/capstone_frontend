@@ -180,9 +180,9 @@ test("a staff invite link works once and can't be reused", async ({ page, reques
   });
   const link = await linkFor(email, "/accept-invite", since);
   const token = new URL(link).searchParams.get("token")!;
-  await ok(request, null, "POST", "/api/auth/accept-invite", { token, password: PASSWORD });
+  await ok(request, null, "POST", "/api/auth/accept-invite", { token, password: PASSWORD, consentGiven: true });
   await page.goto(new URL(link).pathname + new URL(link).search);
   await expect(page.getByText(/can.t be used|already|expired|invalid/i).first()).toBeVisible();
-  expect((await call(request, null, "POST", "/api/auth/accept-invite", { token, password: PASSWORD })).status)
+  expect((await call(request, null, "POST", "/api/auth/accept-invite", { token, password: PASSWORD, consentGiven: true })).status)
     .toBeGreaterThanOrEqual(400);
 });

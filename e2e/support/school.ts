@@ -67,7 +67,7 @@ export async function inviteAndAccept(
   });
   const link = await linkFor(who.email, "/accept-invite", since);
   const token = new URL(link).searchParams.get("token")!;
-  const auth = await ok(ctx, null, "POST", "/api/auth/accept-invite", { token, password: PASSWORD });
+  const auth = await ok(ctx, null, "POST", "/api/auth/accept-invite", { token, password: PASSWORD, consentGiven: true });
   return auth.userPublicId;
 }
 

@@ -88,7 +88,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     adoptToken(response.accessToken);
     // Only same-site paths — never an open redirect to another origin.
     const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
-    router.push(safeNext ?? homeFor(response.roles, response.platformAdmin));
+    const destination = safeNext ?? homeFor(response.roles, response.platformAdmin);
+    // An account that must (re)agree to the privacy notice sees that first.
+    router.push(response.consentRequired ? `/consent?next=${encodeURIComponent(destination)}` : destination);
   }
 
   async function login(identifier: string, password: string, next?: string) {

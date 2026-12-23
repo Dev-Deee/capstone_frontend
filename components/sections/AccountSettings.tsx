@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { userApi, authApi } from "@/lib/api";
+import { userApi, authApi, consentApi } from "@/lib/api";
+import { useAuth } from "@/lib/auth-context";
 import { registerBiometric } from "@/lib/webauthn";
 import PasswordChecklist from "@/components/PasswordChecklist";
 import { passwordError } from "@/lib/validation";
 import ActiveDevices from "@/components/ActiveDevices";
 import PageHeader from "@/components/PageHeader";
 
-type Tab = "info" | "phone" | "password" | "biometric" | "devices";
+type Tab = "info" | "phone" | "password" | "biometric" | "devices" | "privacy";
 
 // Self-service account settings, shared by every role that has the page
 // (student, facilitator). Cohort and student-ID rows only show when present.
@@ -22,6 +23,23 @@ export default function AccountSettings() {
   const [isUploading, setIsUploading] = useState(false);
   const [isEnrolling, setIsEnrolling] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Privacy: withdrawing consent asks once more before it signs out every device.
+  const { logout } = useAuth();
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const [isWithdrawing, setIsWithdrawing] = useState(false);
+
+  async function handleWithdrawConsent() {
+    setIsWithdrawing(true);
+    setMessage(null);
+    try {
+      await consentApi.withdraw("GENERAL");
+      await logout();
+    } catch (err) {
+      setMessage({ type: "error", text: err instanceof Error ? err.message : "Couldn't withdraw your consent" });
+      setIsWithdrawing(false);
+    }
+  }
 
   // Phone OTP state
   const [phoneOtpSent, setPhoneOtpSent] = useState(false);
@@ -132,6 +150,7 @@ export default function AccountSettings() {
     { id: "password", label: "Password" },
     { id: "biometric", label: "Biometric Login" },
     { id: "devices", label: "Devices" },
+    { id: "privacy", label: "Privacy" },
   ];
 
   return (
@@ -332,6 +351,37 @@ export default function AccountSettings() {
           )}
 
           {activeTab === "devices" && <ActiveDevices />}
+
+          {activeTab === "privacy" && (
+            <div className="bg-surface rounded-xl border border-gray-200 p-6">
+              <h2 className="text-sm font-semibold text-gray-900 mb-2">Privacy consent</h2>
+              <p className="text-sm text-gray-600 mb-5">
+                You agreed to Cadence collecting and processing your data to run your account.
+                You can withdraw that consent. You&apos;ll be signed out on every device, and
+                you&apos;ll need to agree again before using Cadence.
+              </p>
+              {!confirmWithdraw ? (
+                <button type="button" onClick={() => setConfirmWithdraw(true)}
+                  className="text-sm px-4 py-2 rounded-lg border border-gray-300 text-gray-800 hover:bg-gray-50 font-medium">
+                  Withdraw consent
+                </button>
+              ) : (
+                <div className="space-y-3">
+                  <p className="text-sm text-gray-800">Withdraw your consent and sign out everywhere?</p>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={handleWithdrawConsent} disabled={isWithdrawing}
+                      className="text-sm px-4 py-2 rounded-lg bg-red-700 text-white hover:bg-red-800 disabled:opacity-50 font-medium">
+                      {isWithdrawing ? "Withdrawing…" : "Yes, withdraw"}
+                    </button>
+                    <button type="button" onClick={() => setConfirmWithdraw(false)} disabled={isWithdrawing}
+                      className="text-sm px-4 py-2 rounded-lg border border-gray-300 text-gray-800 hover:bg-gray-50 font-medium">
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

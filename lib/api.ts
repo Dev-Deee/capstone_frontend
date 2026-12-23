@@ -25,6 +25,21 @@ export function getRefreshToken(): string | null {
   return localStorage.getItem("cadence_refresh_token");
 }
 
+// --- Consent required (403 {"code":"CONSENT_REQUIRED"}) ---
+async function isConsentRequired(res: Response): Promise<boolean> {
+  try {
+    return (await res.clone().json())?.code === "CONSENT_REQUIRED";
+  } catch {
+    return false;
+  }
+}
+
+function goToConsent() {
+  if (typeof window === "undefined" || window.location.pathname === "/consent") return;
+  const here = window.location.pathname + window.location.search;
+  window.location.href = `/consent?next=${encodeURIComponent(here)}`;
+}
+
 // --- Core request wrapper ---
 async function request<T>(
     path: string,
@@ -42,6 +57,14 @@ async function request<T>(
   }
 
   let res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+
+  // The account must agree to the privacy notice first (a newer version, a
+  // withdrawal, or an account that was never asked). Refreshing won't help:
+  // send them to the consent screen, then back to where they were.
+  if (res.status === 403 && auth && (await isConsentRequired(res))) {
+    goToConsent();
+    throw new Error("Please review and agree to the privacy notice to continue.");
+  }
 
   if ((res.status === 401 || res.status === 403) && auth) {
     // Access token likely expired — try refreshing once before giving up.
@@ -104,6 +127,8 @@ export interface AuthResponse {
   institutionName: string | null;
   institutionHandle: string | null;
   platformAdmin: boolean;
+  // True when the account must (re)agree to the privacy notice before using Cadence.
+  consentRequired?: boolean;
 }
 
 export interface MembershipSummary {
@@ -139,10 +164,10 @@ export const authApi = {
       method: "POST", body: JSON.stringify({ institutionPublicId }),
     }),
   // Brand-new invitee: sets a password, creates the account + membership, signs in.
-  acceptInvite: (token: string, password: string) =>
+  acceptInvite: (token: string, password: string, consentGiven: boolean, consentVersion?: string) =>
     request<AuthResponse>("/api/auth/accept-invite", {
       method: "POST",
-      body: JSON.stringify({ token, password }),
+      body: JSON.stringify({ token, password, consentGiven, consentVersion }),
     }, false),
 
   logout: () =>
@@ -751,4 +776,27 @@ export const platformApi = {
       method: "PATCH",
       body: JSON.stringify({ status, reason }),
     }),
+};
+
+// --- Consent (privacy notice) ---
+export type ConsentType = "GENERAL" | "GPS";
+export interface ConsentStatus {
+  currentVersion: string;
+  consentRequired: boolean;
+  consentGiven: boolean;
+  consentVersion: string | null;
+  consentGivenAt: string | null;
+  consentWithdrawnAt: string | null;
+  gpsConsentGiven: boolean;
+  gpsConsentVersion: string | null;
+  gpsConsentAt: string | null;
+}
+export const consentApi = {
+  // Public: the notice version the consent box stands for.
+  version: () => request<{ currentVersion: string }>("/api/consent/version", {}, false),
+  status: () => request<ConsentStatus>("/api/consent"),
+  give: (type: ConsentType, version: string) =>
+    request<ConsentStatus>("/api/consent", { method: "POST", body: JSON.stringify({ type, version }) }),
+  withdraw: (type: ConsentType) =>
+    request<ConsentStatus>("/api/consent/withdraw", { method: "POST", body: JSON.stringify({ type }) }),
 };

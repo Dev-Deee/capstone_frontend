@@ -113,6 +113,7 @@ test("founder invites a facilitator, who accepts from the email link", async () 
   await f.goto(new URL(link).pathname + new URL(link).search);
   await expect(f.getByText(school).first()).toBeVisible();
   await f.locator("#pw").fill(PASSWORD);
+  await f.getByRole("checkbox", { name: /I consent to Cadence/ }).check();
   await f.getByRole("button", { name: /create account and join/i }).click();
   await f.waitForURL(/\/dashboard\/facilitator/);
   await expectNoCrashScreen(f);

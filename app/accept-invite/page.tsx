@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { authApi, inviteApi } from "@/lib/api";
+import { authApi, consentApi, inviteApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import Logo from "@/components/marketing/Logo";
 import PasswordChecklist from "@/components/PasswordChecklist";
@@ -28,6 +28,14 @@ function AcceptInviteContent() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [consentGiven, setConsentGiven] = useState(false);
+  // The privacy-notice version this consent box stands for. If it can't be
+  // loaded, the backend records its current version.
+  const [consentVersion, setConsentVersion] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    consentApi.version().then((v) => setConsentVersion(v.currentVersion)).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!token) { setLoadError("This link is missing its invite token. Please use the link from your invitation email."); return; }
@@ -41,9 +49,10 @@ function AcceptInviteContent() {
     setError(null);
     const invalid = passwordError(password);
     if (invalid) { setError(invalid); return; }
+    if (!consentGiven) { setError("Please agree to the privacy notice to create your account."); return; }
     setSubmitting(true);
     try {
-      enterSession(await authApi.acceptInvite(token!, password));
+      enterSession(await authApi.acceptInvite(token!, password, consentGiven, consentVersion));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't accept the invite");
       setSubmitting(false);
@@ -127,6 +136,14 @@ function AcceptInviteContent() {
             </button>
           </div>
           <PasswordChecklist password={password} />
+          <label className="flex items-start gap-2 text-sm text-gray-700">
+            <input type="checkbox" required checked={consentGiven}
+              onChange={(e) => setConsentGiven(e.target.checked)} className="mt-0.5" />
+            <span>
+              I consent to Cadence collecting and processing my data as described
+              in the platform&apos;s privacy policy.
+            </span>
+          </label>
           <button type="submit" disabled={submitting}
             className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-blue-600 text-[15px] font-medium text-white hover:bg-blue-700 disabled:opacity-50">
             {submitting ? "Creating your account…" : "Create account and join"}
