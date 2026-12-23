@@ -1,5 +1,10 @@
 # Design direction (D1): two options
 
+> **Decision (23 Dec 2026): approved, direction B (Calm blue).**
+> - Light is the default and the design target.
+> - The existing dark theme and its toggle stay. Dark gets **token-level support only**: every colour is a variable with a dark value, but dark isn't designed or reviewed screen by screen.
+> - **Phones keep the "Open menu" drawer**, as #20's mobile spec expects. The bottom bar in the check-in prototype is not adopted.
+
 Two directions for the same two screens:
 - the student check-in on a phone (360 px);
 - the admin people list on a laptop (1280 px).
@@ -86,4 +91,4 @@ A is the better choice if you want something starker and more "tool-like", and d
 - **The bottom bar** in the prototype is a proposal for D3, with shortened labels (Home, Learning, Attendance, More). #20's mobile spec opens an **"Open menu"** button, clicks a **"My Learning"** link in the drawer, then checks "Close menu" is off-screen. A bottom bar would either keep that drawer behind "More" with the same names, or need the spec updated. That's a gate at D3, not decided here.
 - **Dark theme:** the tokens above are CSS variables, so a dark set can be added later. What to do with today's toggle is a D2 question (see `audit.md` §6).
 
-**Gate: reply "approved: direction" (with any changes) before D2 starts.**
+**Gate passed:** "approved: direction", B, with the changes above.
