@@ -194,7 +194,10 @@ export function MoveCohortForm({ user, cohorts, onSaved, onCancel }: {
     setSaving(true);
     setError(null);
     try {
-      const updated: ManagedUser = await cohortApi.enrollStudent(target, user.publicId);
+      // In a cohort already: move out of it. Otherwise: add.
+      const updated: ManagedUser = user.cohortPublicId
+        ? await cohortApi.moveStudent(user.cohortPublicId, user.publicId, target)
+        : await cohortApi.enrollStudent(target, user.publicId);
       onSaved(updated, user.cohortName
         ? `${user.fullName} moved from ${user.cohortName} to ${updated.cohortName}.`
         : `${user.fullName} added to ${updated.cohortName}.`);

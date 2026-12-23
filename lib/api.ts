@@ -247,8 +247,13 @@ export const cohortApi = {
   getOne: (publicId: string) => request<any>(`/api/cohorts/${publicId}`),
   createInviteCode: (data: { cohortPublicId: string; maxUses?: number; expiresInDays?: number }) =>
       request<any>("/api/cohorts/invite-codes", { method: "POST", body: JSON.stringify(data) }),
+  // Add a student to a cohort; they keep any other cohorts they're in.
   enrollStudent: (cohortPublicId: string, studentPublicId: string) =>
       request<any>(`/api/cohorts/${cohortPublicId}/enrollments`, { method: "POST", body: JSON.stringify({ studentPublicId }) }),
+  // Move a student from one cohort to another; only those two change.
+  moveStudent: (fromCohortPublicId: string, studentPublicId: string, toCohortPublicId: string) =>
+      request<any>(`/api/cohorts/${fromCohortPublicId}/enrollments/${studentPublicId}/move`,
+          { method: "POST", body: JSON.stringify({ toCohortPublicId }) }),
   listInviteCodes: (cohortPublicId: string) => request<Array<{
     publicId: string; code: string; cohortPublicId: string; expiresAt: string | null;
     maxUses: number; useCount: number; valid: boolean; createdAt: string;
