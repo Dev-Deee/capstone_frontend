@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { consentApi, getAccessToken, type ConsentStatus } from "@/lib/api";
 import { homeFor, useAuth } from "@/lib/auth-context";
 import Logo from "@/components/marketing/Logo";
+import DeleteAccount from "@/components/sections/DeleteAccount";
 
 // Shown when the account must (re)agree to the privacy notice: a newer
 // version, a withdrawal, or an account that was never asked. Until then the
@@ -90,6 +91,9 @@ function ConsentContent() {
         </button>
       </p>
       <p className="mt-2 text-xs text-gray-500">Notice version {status.currentVersion}</p>
+      <div className="mt-10 border-t border-gray-200 pt-6">
+        <DeleteAccount />
+      </div>
     </>
   );
 }
