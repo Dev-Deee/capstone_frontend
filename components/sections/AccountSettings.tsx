@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import DeleteAccount from "@/components/sections/DeleteAccount";
 import { userApi, authApi, consentApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { registerBiometric } from "@/lib/webauthn";
@@ -382,6 +383,9 @@ export default function AccountSettings() {
                   </div>
                 </div>
               )}
+              <div className="mt-8 border-t border-gray-200 pt-6">
+                <DeleteAccount />
+              </div>
             </div>
           )}
         </div>

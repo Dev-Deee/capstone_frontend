@@ -216,6 +216,9 @@ export const userApi = {
   updateRoles: (publicId: string, roles: string[]) =>
     request<any>(`/api/users/${publicId}/roles`, { method: "PUT", body: JSON.stringify({ roles }) }),
   leaveInstitution: () => request<void>("/api/users/me/leave-institution", { method: "POST" }),
+  // Needs the password again; afterwards every session is signed out.
+  deleteMe: (password: string) =>
+    request<void>("/api/users/me", { method: "DELETE", body: JSON.stringify({ password }) }),
   uploadProfileImage: (file: File) => {
     const formData = new FormData();
     formData.append("file", file);

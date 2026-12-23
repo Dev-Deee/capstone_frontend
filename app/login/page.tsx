@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
 import { normalizePhone } from "@/lib/validation";
@@ -36,6 +36,11 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { login } = useAuth();
+  // Shown once after someone deletes their account.
+  const [deleted, setDeleted] = useState(false);
+  useEffect(() => {
+    setDeleted(new URLSearchParams(window.location.search).get("deleted") === "1");
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -129,6 +134,11 @@ export default function LoginPage() {
         <div className="w-full max-w-[400px] rise-in" style={{ animationDelay: "80ms" }}>
           <h1 className="font-display text-[40px] leading-none text-gray-900">Welcome back</h1>
           <p className="mt-3 text-[15px] text-gray-500">Sign in to your Cadence workspace.</p>
+          {deleted && (
+            <div role="status" className="mt-6 rounded-lg border border-gray-200 bg-gray-50 px-3.5 py-3 text-sm text-gray-800">
+              Your account has been deleted.
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-9 space-y-5" noValidate={false}>
             <div>
