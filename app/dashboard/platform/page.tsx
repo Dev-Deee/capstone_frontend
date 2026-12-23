@@ -99,14 +99,16 @@ export default function PlatformPage() {
       {error && <div className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
       {message && <div className="rounded-lg border border-green-100 bg-green-50 px-3 py-2 text-sm text-green-700">{message}</div>}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <Stat label="Institutions" value={overview ? String(overview.institutions) : "—"}
           hint={overview ? `${overview.newLast30Days} new in the last 30 days` : ""}
           icon={icon(<><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /><path d="M16 9h2a2 2 0 0 1 2 2v10" /><path d="M2 21h20M8 7h4M8 11h4M8 15h4" /></>)} />
         <Stat label="Active" value={overview ? String(overview.active) : "—"} hint="Approved and in use"
           icon={icon(<><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></>)} />
-        <Stat label="Pending or suspended" value={overview ? String(overview.pending + overview.suspended) : "—"}
-          hint={overview ? `${overview.pending} pending · ${overview.suspended} suspended` : ""}
+        {/* Pending is open but awaiting verification; suspended is the closed state. */}
+        <Stat label="Pending" value={overview ? String(overview.pending) : "—"} hint="Awaiting verification · members keep access"
+          icon={icon(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>)} />
+        <Stat label="Suspended" value={overview ? String(overview.suspended) : "—"} hint="Closed · members are locked out"
           icon={icon(<><circle cx="12" cy="12" r="9" /><path d="M5.6 5.6l12.8 12.8" /></>)} />
         <Stat label="People" value={overview ? String(overview.users) : "—"}
           hint={overview ? `${overview.memberships} active memberships` : ""}
