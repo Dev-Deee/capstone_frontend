@@ -22,7 +22,21 @@ module.exports = {
         // (Plain `white` stays white — for text on accents and the navy sidebar's overlays.)
         surface: "rgb(var(--surface) / <alpha-value>)",
         page: "rgb(var(--page) / <alpha-value>)",
+        // Design tokens (D2, app/tokens.css). New and restyled screens use only these.
+        ...Object.fromEntries([
+          "canvas", "panel", "line", "edge", "fg", "fg-muted", "fg-subtle",
+          "accent", "accent-hover", "accent-tint", "on-accent",
+          "success", "success-tint", "warning", "warning-tint",
+          "danger", "danger-hover", "danger-tint", "on-danger", "scrim",
+        ].map((t) => [t, `rgb(var(--c-${t}) / <alpha-value>)`])),
       },
+      borderRadius: { control: "var(--radius-control)", card: "var(--radius-card)" },
+      boxShadow: { overlay: "var(--shadow-overlay)" },
+      transitionDuration: { fast: "var(--motion-fast)", base: "var(--motion-base)" },
+      transitionTimingFunction: { calm: "var(--ease-out)" },
+      // Type scale: Tailwind's xs (12/16), sm (14/20, body), base (16/24), xl (20/28),
+      // 2xl (24/32, page title), plus display (32/40, rare).
+      fontSize: { display: ["2rem", { lineHeight: "2.5rem" }] },
       textColor: palette("t-"),
       fontFamily: {
         sans: ["var(--font-geist-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
