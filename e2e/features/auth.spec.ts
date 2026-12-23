@@ -149,6 +149,18 @@ test("the devices tab lists the current sign-in", async ({ as }) => {
   await expect(page.getByText("Active", { exact: true }).first()).toBeVisible();
 });
 
+// The local backend runs like production today: no SMS provider, phone verification off.
+test("with phone verification off there is no Phone tab, and the API says it's unavailable", async ({ as, request, tokenFor }) => {
+  const me = await ok<any>(request, await tokenFor("student2"), "GET", "/api/users/me");
+  test.skip(me.phoneVerificationAvailable, "this backend has phone verification switched on");
+  const page = await as("student2", "/dashboard/student/profile");
+  await expect(page.getByRole("button", { name: "Devices", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Phone", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Send verification code" })).toHaveCount(0);
+  const send = await call(request, await tokenFor("student2"), "POST", "/api/auth/send-phone-otp");
+  expect(send.status).toBe(409);
+});
+
 test("forged, expired-looking and missing tokens are refused by the API", async ({ request, tokenFor }) => {
   const real = await tokenFor("student");
   const [h, p] = real.split(".");
