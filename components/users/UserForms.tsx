@@ -20,6 +20,8 @@ export type ManagedUser = {
   roles: string[];
   cohortPublicId: string | null;
   cohortName: string | null;
+  // Every active cohort here, oldest first (a student may hold several).
+  cohorts?: { publicId: string; name: string }[];
   active: boolean;
   accountPending: boolean;
   profileImageUrl?: string | null;
@@ -177,27 +179,46 @@ export function RolesForm({ user, onSaved, onCancel }: { user: ManagedUser; onSa
   );
 }
 
+// The student's active cohorts here. Older backends only send the single
+// cohortPublicId/cohortName pair.
+function currentCohorts(user: ManagedUser): { publicId: string; name: string }[] {
+  if (user.cohorts) return user.cohorts;
+  return user.cohortPublicId ? [{ publicId: user.cohortPublicId, name: user.cohortName ?? "" }] : [];
+}
+
 // Admin/super-admin only: students can't move themselves between cohorts.
+// No cohort: add to one. One cohort: move out of it. Several: the admin picks
+// which one to move from; there is no default.
 export function MoveCohortForm({ user, cohorts, onSaved, onCancel }: {
   user: ManagedUser;
   cohorts: { publicId: string; name: string }[];
   onSaved: Saved;
   onCancel: () => void;
 }) {
+  const current = currentCohorts(user);
+  const several = current.length > 1;
+  const [from, setFrom] = useState(current.length === 1 ? current[0].publicId : "");
   const [target, setTarget] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const fromCohort = current.find((c) => c.publicId === from) ?? null;
+  const moving = current.length > 0;
+  // Cohorts they're already in can't be a destination.
+  const destinations = cohorts.filter((c) => !current.some((m) => m.publicId === c.publicId));
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!target) return;
+    if (!target || (moving && !fromCohort)) return;
     setSaving(true);
     setError(null);
     try {
-      const updated: ManagedUser = await cohortApi.enrollStudent(target, user.publicId);
-      onSaved(updated, user.cohortName
-        ? `${user.fullName} moved from ${user.cohortName} to ${updated.cohortName}.`
-        : `${user.fullName} added to ${updated.cohortName}.`);
+      const updated: ManagedUser = fromCohort
+        ? await cohortApi.moveStudent(fromCohort.publicId, user.publicId, target)
+        : await cohortApi.enrollStudent(target, user.publicId);
+      const toName = cohorts.find((c) => c.publicId === target)?.name ?? "the new cohort";
+      onSaved(updated, fromCohort
+        ? `${user.fullName} moved from ${fromCohort.name} to ${toName}.`
+        : `${user.fullName} added to ${toName}.`);
     } catch (err) {
       setError(errText(err, "Failed to change cohort"));
     } finally {
@@ -207,27 +228,42 @@ export function MoveCohortForm({ user, cohorts, onSaved, onCancel }: {
 
   return (
     <form onSubmit={save} className={panel}>
-      <p className="text-sm text-gray-700">
-        {user.cohortName
-          ? <>Move <span className="font-medium">{user.fullName}</span> out of <span className="font-medium">{user.cohortName}</span> to:</>
-          : <>Add <span className="font-medium">{user.fullName}</span> to:</>}
-      </p>
-      <select required value={target} onChange={(e) => setTarget(e.target.value)} className={inputClass}>
+      {several ? (
+        <>
+          <p className="text-sm text-gray-700">
+            <span className="font-medium">{user.fullName}</span> is in {current.length} cohorts. Move them out of:
+          </p>
+          <select required aria-label="Move from" value={from} onChange={(e) => setFrom(e.target.value)} className={inputClass}>
+            <option value="">Select the cohort to move from…</option>
+            {current.map((c) => (
+              <option key={c.publicId} value={c.publicId}>{c.name}</option>
+            ))}
+          </select>
+          <p className="text-sm text-gray-700">to:</p>
+        </>
+      ) : (
+        <p className="text-sm text-gray-700">
+          {fromCohort
+            ? <>Move <span className="font-medium">{user.fullName}</span> out of <span className="font-medium">{fromCohort.name}</span> to:</>
+            : <>Add <span className="font-medium">{user.fullName}</span> to:</>}
+        </p>
+      )}
+      <select required aria-label={moving ? "Move to" : "Add to"} value={target} onChange={(e) => setTarget(e.target.value)} className={inputClass}>
         <option value="">Select a cohort…</option>
-        {cohorts.filter((c) => c.publicId !== user.cohortPublicId).map((c) => (
+        {destinations.map((c) => (
           <option key={c.publicId} value={c.publicId}>{c.name}</option>
         ))}
       </select>
-      {user.cohortName && (
+      {fromCohort && (
         <p className="text-xs text-gray-500">
-          Their attendance and submissions in {user.cohortName} are kept. In the new cohort, attendance and
-          assignment rates count from today.
+          Their attendance and submissions in {fromCohort.name} are kept. In the new cohort, attendance and
+          assignment rates count from today.{several ? " Their other cohorts are not changed." : ""}
         </p>
       )}
       <ErrorLine error={error} />
       <div className="flex gap-2">
-        <button type="submit" disabled={!target || saving} className={primary}>
-          {saving ? "Saving…" : user.cohortName ? "Move student" : "Add to cohort"}
+        <button type="submit" disabled={!target || (moving && !fromCohort) || saving} className={primary}>
+          {saving ? "Saving…" : moving ? "Move student" : "Add to cohort"}
         </button>
         <button type="button" onClick={onCancel} className={secondary}>Cancel</button>
       </div>
