@@ -1,6 +1,6 @@
 import { test, expect } from "../support/fixtures";
 import { RUN } from "../support/env";
-import { call, inviteAndAccept, ok, registerStudent } from "../support/school";
+import { call, inviteAndAccept, login, ok, registerStudent } from "../support/school";
 
 // Override review (PRD 6.6, backend #36): when a facilitator's share of manual
 // overrides goes over the alert rate (15% of at least 20 records over 30 days,
@@ -31,11 +31,11 @@ test("a facilitator over the override alert rate is flagged, and the owner is to
   for (const n of [1, 2]) {
     const s = { first: "Kemi", last: `Gamma${n}`, email: `override-st${n}-${RUN}@cadence.test` };
     const id = await registerStudent(request, code.code, s);
-    students.push({ id, token: (await ok(request, null, "POST", "/api/auth/login", { email: s.email, password: school.password })).accessToken });
+    students.push({ id, token: (await login(request, s.email)).accessToken });
   }
 
   // 10 classes, both students check in: 20 records. Then 4 corrections: 20%.
-  const ft = (await ok(request, null, "POST", "/api/auth/login", { email: who.email, password: school.password })).accessToken;
+  const ft = (await login(request, who.email)).accessToken;
   const sessions: string[] = [];
   for (let i = 0; i < 10; i++) {
     const s = await ok(request, ft, "POST", "/api/sessions",
