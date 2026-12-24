@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { adminAttendanceApi, cohortApi, resumptionApi, userApi } from "@/lib/api";
 import PageHeader, { greeting } from "@/components/PageHeader";
+import { DisputesPanel } from "@/components/disputes/Disputes";
 
 type Variant = "SUPER_ADMIN" | "ADMIN";
 
@@ -173,6 +174,8 @@ export default function AdminHome({ variant }: { variant: Variant }) {
           ))}
         </div>
       </section>
+
+      <DisputesPanel basePath={variant === "SUPER_ADMIN" ? "/dashboard/super-admin/disputes" : "/dashboard/admin/disputes"} />
     </div>
   );
 }

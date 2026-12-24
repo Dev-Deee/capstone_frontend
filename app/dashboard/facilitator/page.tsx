@@ -7,6 +7,7 @@ import { QrDisplay } from "@/components/QrDisplay";
 import { LiveCodeDisplay } from "@/components/LiveCodeDisplay";
 import TabBar from "@/components/TabBar";
 import PageHeader, { greeting } from "@/components/PageHeader";
+import { DisputesPanel } from "@/components/disputes/Disputes";
 
 export default function FacilitatorDashboard() {
   const [profile, setProfile] = useState<any>(null);
@@ -385,6 +386,8 @@ export default function FacilitatorDashboard() {
           </div>
         )
       )}
+
+      <DisputesPanel basePath="/dashboard/facilitator/disputes" />
     </div>
   );
 }

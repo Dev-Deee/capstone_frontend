@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { userApi, attendanceApi, resumptionApi, cohortApi } from "@/lib/api";
 import TabBar from "@/components/TabBar";
 import PageHeader, { greeting } from "@/components/PageHeader";
+import { MyQuestionsPanel } from "@/components/disputes/Disputes";
 
 type Tab = "class" | "resumption" | "cohort";
 
@@ -182,6 +183,8 @@ export default function StudentDashboard() {
           </div>
         </div>
       )}
+
+      {inCohort && <MyQuestionsPanel />}
     </div>
   );
 }

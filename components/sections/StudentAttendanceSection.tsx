@@ -5,6 +5,7 @@ import { studentAttendanceApi } from "@/lib/api";
 import TabBar from "@/components/TabBar";
 import StatusBadge from "@/components/AttendanceStatusBadge";
 import { useCohortParam } from "@/components/student/CohortSwitcher";
+import { AskAboutThis, useMyQuestions, withinWindow } from "@/components/disputes/Disputes";
 
 interface Summary {
   totalDays: number;
@@ -43,6 +44,9 @@ function StatCard({ label, value, sub }: { label: string; value: string | number
 
 const formatDate = (d: string) =>
   new Date(d).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+// B2: "Ask about this" on an ended record that could be wrong (absent or late), within the window.
+const askable = (status: string, date: string) => (status === "ABSENT" || status === "LATE") && withinWindow(date);
+
 const formatTime = (t: string | null) =>
   t ? new Date(t).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" }) : "—";
 
@@ -53,6 +57,7 @@ export default function StudentAttendanceSection() {
   const [classes, setClasses] = useState<ClassEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const questions = useMyQuestions();
 
   const cohort = useCohortParam();
 
@@ -124,6 +129,7 @@ export default function StudentAttendanceSection() {
                     <th className="pb-2 font-medium">Date</th>
                     <th className="pb-2 font-medium">Status</th>
                     <th className="pb-2 font-medium text-right">Checked in</th>
+                    <th className="pb-2 font-medium text-right"><span className="sr-only">Questions</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
@@ -132,6 +138,13 @@ export default function StudentAttendanceSection() {
                       <td className="py-2 text-gray-700">{formatDate(entry.date)}</td>
                       <td className="py-2"><StatusBadge status={entry.status} /></td>
                       <td className="py-2 text-gray-400 text-xs text-right">{formatTime(entry.checkedInAt)}</td>
+                      <td className="py-2 text-right">
+                        {(questions.byItem.has(entry.sessionPublicId) || askable(entry.status, entry.date)) && (
+                          <AskAboutThis kind="DAILY_CHECK_IN" itemPublicId={entry.sessionPublicId}
+                            what={`Daily check-in on ${formatDate(entry.date)}`} current={entry.status}
+                            existing={questions.byItem.get(entry.sessionPublicId)} onAsked={questions.reload} />
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -162,6 +175,7 @@ export default function StudentAttendanceSection() {
                     <th className="pb-2 font-medium">Subject</th>
                     <th className="pb-2 font-medium">Status</th>
                     <th className="pb-2 font-medium text-right">Marked</th>
+                    <th className="pb-2 font-medium text-right"><span className="sr-only">Questions</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
@@ -171,6 +185,13 @@ export default function StudentAttendanceSection() {
                       <td className="py-2 text-gray-700">{entry.subjectName}</td>
                       <td className="py-2"><StatusBadge status={entry.status} /></td>
                       <td className="py-2 text-gray-400 text-xs text-right">{formatTime(entry.markedAt)}</td>
+                      <td className="py-2 text-right">
+                        {(questions.byItem.has(entry.sessionPublicId) || askable(entry.status, entry.date)) && (
+                          <AskAboutThis kind="CLASS_ATTENDANCE" itemPublicId={entry.sessionPublicId}
+                            what={`${entry.subjectName} on ${formatDate(entry.date)}`} current={entry.status}
+                            existing={questions.byItem.get(entry.sessionPublicId)} onAsked={questions.reload} />
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
