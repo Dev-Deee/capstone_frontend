@@ -56,13 +56,13 @@ export default function NotificationBell({ unread }: { unread: UnreadCount }) {
         aria-label={count > 0 ? `Notifications, ${count} unread` : "Notifications"}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="relative grid h-9 w-9 place-items-center rounded-lg text-blue-100/80 transition-colors hover:bg-white/10 hover:text-white"
+        className="relative grid h-11 w-11 place-items-center rounded-control text-fg-muted transition-colors hover:bg-canvas hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       >
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
         </svg>
         {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-[#0c1f4a]">
+          <span className="absolute -right-0.5 -top-0.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-semibold leading-none text-on-accent ring-2 ring-panel">
             {count > 99 ? "99+" : count}
           </span>
         )}
@@ -73,27 +73,27 @@ export default function NotificationBell({ unread }: { unread: UnreadCount }) {
           ref={panelRef}
           role="dialog"
           aria-label="Notifications"
-          className="fixed inset-x-2 top-16 z-[60] overflow-hidden rounded-2xl border border-gray-200 bg-surface text-left shadow-xl md:inset-x-auto md:left-[16.75rem] md:top-3 md:w-96"
+          className="fixed inset-x-2 top-16 z-[60] overflow-hidden rounded-card border border-line bg-panel text-left shadow-overlay md:inset-x-auto md:left-[16.75rem] md:top-3 md:w-96"
         >
-          <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
-            <h2 className="text-sm font-semibold text-gray-900">Notifications</h2>
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <h2 className="text-sm font-semibold text-fg">Notifications</h2>
             {count > 0 && (
-              <button type="button" onClick={markAll} className="text-xs font-medium text-blue-600 hover:underline">
+              <button type="button" onClick={markAll} className="text-xs font-medium text-accent hover:underline">
                 Mark all read
               </button>
             )}
           </div>
-          <div className="max-h-[60vh] overflow-y-auto divide-y divide-gray-100">
+          <div className="max-h-[60vh] overflow-y-auto divide-y divide-line">
             {items === null ? (
-              <p className="px-4 py-6 text-sm text-gray-400 animate-pulse">Loading…</p>
+              <p className="px-4 py-6 text-sm text-fg-subtle motion-safe:animate-pulse">Loading…</p>
             ) : items.length === 0 ? (
-              <p className="px-4 py-8 text-center text-sm text-gray-400">You&apos;re all caught up.</p>
+              <p className="px-4 py-8 text-center text-sm text-fg-subtle">You&apos;re all caught up.</p>
             ) : (
               items.map((n) => <NotificationItem key={n.publicId} n={n} onOpen={openItem} />)
             )}
           </div>
           <Link href="/dashboard/notifications" onClick={() => setOpen(false)}
-            className="block border-t border-gray-100 px-4 py-2.5 text-center text-xs font-medium text-blue-600 hover:bg-gray-50">
+            className="block border-t border-line px-4 py-3 text-center text-xs font-medium text-accent hover:bg-canvas">
             See all notifications
           </Link>
         </div>,

@@ -4,17 +4,29 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { cx, focusRing } from "./cx";
 
-export type NavItem = { href: string; label: string; badge?: number; badgeLabel?: string };
+export type NavItem = { href: string; label: string; icon?: React.ReactNode; badge?: number | string; badgeLabel?: string };
+
+// The active item is the longest href that is the current path or a parent
+// of it, so "/dashboard/student" doesn't light up on "/dashboard/student/learning".
+export function activeHref(nav: NavItem[], current: string) {
+  return nav.filter((n) => current === n.href || current.startsWith(n.href + "/"))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+}
 
 // The app shell: a light sidebar on tablets and laptops; on phones a top bar
 // whose "Open menu" button slides the same sidebar in as a drawer, closed by
 // "Close menu", Escape or picking a link. (The names match today's shell and
 // #20's mobile spec.) The institution switcher sits at the top of the
-// sidebar; the account block at the bottom.
-export function AppShell({ brand, switcher, nav, current, account, topBarExtra, children }: {
+// sidebar; the account block at the bottom. headerExtra sits beside the brand
+// in the sidebar on tablets and laptops (topBarExtra is its place on phones).
+// contentClassName replaces the content wrapper's padding for pages that pad
+// themselves.
+export function AppShell({ brand, switcher, nav, current, account, topBarExtra, headerExtra, contentClassName, children }: {
   brand: React.ReactNode; switcher?: React.ReactNode; nav: NavItem[]; current: string;
-  account?: React.ReactNode; topBarExtra?: React.ReactNode; children: React.ReactNode;
+  account?: React.ReactNode; topBarExtra?: React.ReactNode; headerExtra?: React.ReactNode;
+  contentClassName?: string; children: React.ReactNode;
 }) {
+  const activeNav = activeHref(nav, current);
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -42,6 +54,7 @@ export function AppShell({ brand, switcher, nav, current, account, topBarExtra, 
         "transition-transform duration-base ease-calm md:translate-x-0", open ? "translate-x-0" : "-translate-x-full")}>
         <div className="flex h-14 items-center justify-between px-4">
           {brand}
+          {headerExtra && <div className="hidden md:block">{headerExtra}</div>}
           <button type="button" onClick={() => setOpen(false)} aria-label="Close menu"
             className={cx("inline-flex h-11 w-11 items-center justify-center rounded-control text-fg-muted hover:bg-canvas md:hidden", focusRing)}>
             <svg className="h-5 w-5" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
@@ -53,13 +66,16 @@ export function AppShell({ brand, switcher, nav, current, account, topBarExtra, 
         <nav aria-label="Main" className="flex-1 overflow-y-auto px-3">
           <ul className="space-y-0.5">
             {nav.map((n) => {
-              const active = current === n.href || current.startsWith(n.href + "/");
+              const active = n.href === activeNav;
               return (
                 <li key={n.href}>
                   <Link href={n.href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
                     className={cx("flex h-11 items-center justify-between rounded-control px-3 text-sm font-medium transition-colors duration-fast",
                       active ? "bg-accent-tint text-accent" : "text-fg-muted hover:bg-canvas hover:text-fg", focusRing)}>
-                    {n.label}
+                    <span className="flex min-w-0 items-center gap-3">
+                      {n.icon && <span className={active ? "text-accent" : "text-fg-subtle"}>{n.icon}</span>}
+                      <span className="truncate">{n.label}</span>
+                    </span>
                     {n.badge ? (
                       <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-on-accent" aria-label={n.badgeLabel ?? `${n.badge} new`}>
                         {n.badge}
@@ -75,7 +91,7 @@ export function AppShell({ brand, switcher, nav, current, account, topBarExtra, 
       </aside>
 
       <main className="md:pl-64">
-        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8">{children}</div>
+        <div className={contentClassName ?? "mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8"}>{children}</div>
       </main>
     </div>
   );

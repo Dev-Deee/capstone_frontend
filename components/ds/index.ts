@@ -16,4 +16,4 @@ export { EmptyState } from "./EmptyState";
 export { Skeleton, SkeletonRows } from "./Skeleton";
 export { PageHeader } from "./PageHeader";
 export { DataTable, THead, HeadCell, Row, Cell } from "./Table";
-export { AppShell, SwitcherButton, type NavItem } from "./AppShell";
+export { AppShell, SwitcherButton, activeHref, type NavItem } from "./AppShell";

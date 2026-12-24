@@ -9,8 +9,9 @@ const roleWord = (roles: string[]) =>
   roles.includes("SUPER_ADMIN") ? "Owner" : roles.includes("ADMIN") ? "Admin"
   : roles.includes("FACILITATOR") ? "Facilitator" : roles.includes("STUDENT") ? "Student" : "";
 
-// Lives in the sidebar's account card: shows the institution this session is
-// working in, and opens upward to switch, create another, or leave.
+// Sits at the top of the sidebar: shows the institution this session is
+// working in (label over the full name), and opens a menu below to switch,
+// create another, or leave.
 export default function InstitutionSwitcher() {
   const { switchInstitution, platformAdmin, logout, institutionPublicId } = useAuth();
   const [mine, setMine] = useState<MembershipSummary[]>([]);
@@ -56,56 +57,56 @@ export default function InstitutionSwitcher() {
   }
 
   return (
-    <div ref={ref} className="relative mt-3">
+    <div ref={ref} className="relative">
       <button
         onClick={() => { setOpen((v) => !v); setConfirmLeave(false); }}
         aria-haspopup="menu" aria-expanded={open}
-        className="flex w-full items-center gap-2 rounded-lg bg-white/[0.04] px-3 py-2 text-left ring-1 ring-white/10 transition-colors hover:bg-white/10"
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-control border border-line px-3 py-2 text-left transition-colors hover:bg-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
       >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="shrink-0 text-blue-200/60" aria-hidden="true">
-          <path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /><path d="M16 9h2a2 2 0 0 1 2 2v10" /><path d="M2 21h20" />
-        </svg>
-        <span className="min-w-0 flex-1 truncate text-sm text-white">{current?.institutionName ?? (platformAdmin ? "Platform" : "…")}</span>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className={`shrink-0 text-blue-200/60 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true">
-          <path d="m6 15 6-6 6 6" />
+        <span className="min-w-0">
+          <span className="block text-xs text-fg-subtle">Institution</span>
+          <span className="block break-words text-sm font-medium text-fg">{current?.institutionName ?? (platformAdmin ? "Platform" : "…")}</span>
+        </span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0 text-fg-muted" aria-hidden="true">
+          <path d="M5 6l3-3 3 3M5 10l3 3 3-3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
 
       {open && (
-        <div role="menu" className="absolute bottom-full left-0 right-0 z-10 mb-2 overflow-hidden rounded-xl bg-surface text-gray-900 shadow-xl ring-1 ring-black/5">
+        <div role="menu" className="absolute left-0 right-0 top-full z-10 mt-2 overflow-hidden rounded-card border border-line bg-panel text-fg shadow-overlay">
           {others.length > 0 && (
             <div className="py-1">
-              <p className="px-3 pb-1 pt-2 text-[10.5px] font-medium uppercase tracking-[0.16em] text-gray-400">Switch to</p>
+              <p className="px-3 pb-1 pt-2 text-xs text-fg-subtle">Switch to</p>
               {others.map((m) => (
                 <button key={m.institutionPublicId} role="menuitem" disabled={busy} onClick={() => go(m.institutionPublicId)}
-                  className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-gray-50 disabled:opacity-50">
+                  className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-canvas disabled:opacity-50">
                   <span className="truncate">{m.institutionName}</span>
-                  <span className="shrink-0 text-xs text-gray-400">{roleWord(m.roles)}</span>
+                  <span className="shrink-0 text-xs text-fg-subtle">{roleWord(m.roles)}</span>
                 </button>
               ))}
             </div>
           )}
-          <div className="border-t border-gray-100 py-1">
+          <div className="border-t border-line py-1">
             <Link href="/dashboard/new-institution" role="menuitem" onClick={() => setOpen(false)}
-              className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">+ Create another institution</Link>
+              className="flex min-h-11 items-center px-3 text-sm text-fg hover:bg-canvas">+ Create another institution</Link>
             {platformAdmin && (
               <Link href="/dashboard/platform" role="menuitem" onClick={() => setOpen(false)}
-                className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">All institutions (platform)</Link>
+                className="flex min-h-11 items-center px-3 text-sm text-fg hover:bg-canvas">All institutions (platform)</Link>
             )}
             {current && (confirmLeave ? (
               <div className="px-3 py-2 text-xs">
-                <p className="text-gray-600">Leave {current.institutionName}? You&rsquo;ll be signed out.</p>
+                <p className="text-fg-muted">Leave {current.institutionName}? You&rsquo;ll be signed out.</p>
                 <div className="mt-2 flex gap-3">
-                  <button onClick={leave} disabled={busy} className="font-medium text-red-600 hover:underline">Leave</button>
-                  <button onClick={() => setConfirmLeave(false)} className="text-gray-500 hover:text-gray-800">Cancel</button>
+                  <button onClick={leave} disabled={busy} className="min-h-11 font-medium text-danger hover:underline">Leave</button>
+                  <button onClick={() => setConfirmLeave(false)} className="min-h-11 text-fg-muted hover:text-fg">Cancel</button>
                 </div>
               </div>
             ) : (
               <button role="menuitem" onClick={() => setConfirmLeave(true)}
-                className="block w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">Leave this institution</button>
+                className="flex min-h-11 w-full items-center px-3 text-left text-sm text-danger hover:bg-danger-tint">Leave this institution</button>
             ))}
           </div>
-          {error && <p className="border-t border-gray-100 px-3 py-2 text-xs text-red-600">{error}</p>}
+          {error && <p className="border-t border-line px-3 py-2 text-xs text-danger">{error}</p>}
         </div>
       )}
     </div>

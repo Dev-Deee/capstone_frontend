@@ -11,6 +11,7 @@ import NotificationBell from "@/components/notifications/NotificationBell";
 import { useUnreadCount } from "@/components/notifications/useUnreadCount";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { useMessageUnread } from "@/components/messages/useMessageUnread";
+import { AppShell, Button, Spinner, cx, focusRing, type NavItem as ShellItem } from "@/components/ds";
 
 type IconName = "home" | "book" | "settings" | "people" | "calendar" | "building" | "layers" | "mail" | "classes" | "chart" | "globe" | "check" | "chat" | "flag" | "pulse" | "question";
 
@@ -132,13 +133,13 @@ function Icon({ name }: { name: IconName }) {
 
 function Wordmark({ href }: { href: string }) {
   return (
-    <Link href={href} aria-label="Cadence — home" className="flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300">
-      <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/10 ring-1 ring-white/15">
+    <Link href={href} aria-label="Cadence — home" className={cx("flex items-center gap-2 rounded-control", focusRing)}>
+      <span className="grid h-8 w-8 place-items-center rounded-control border border-line text-accent">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M3 12h4l2-5 4 10 2-5h6" />
         </svg>
       </span>
-      <span className="text-[17px] font-semibold tracking-tight">Cadence</span>
+      <span className="text-base font-semibold text-fg">Cadence</span>
     </Link>
   );
 }
@@ -150,7 +151,6 @@ function initials(name: string) {
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { roles, logout, isLoading, platformAdmin } = useAuth();
   const pathname = usePathname();
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [me, setMe] = useState<{ fullName: string; profileImageUrl: string | null } | null>(null);
 
   useEffect(() => {
@@ -163,9 +163,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const unread = useUnreadCount(!isLoading && !(roles.length === 0 && platformAdmin));
   const unreadMessages = useMessageUnread(!isLoading && roles.length > 0);
 
-  // Close the mobile drawer whenever the route changes.
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
-
   // Another role's area (e.g. a student typing /dashboard/super-admin): go
   // home instead of rendering that page's shell. The API refuses the data
   // either way; this keeps the screens honest.
@@ -176,129 +173,71 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }, [isLoading, allowed, roles, platformAdmin, router]);
 
   if (isLoading || !allowed) {
-    return <div className="min-h-screen flex items-center justify-center text-gray-400 text-sm">Loading…</div>;
+    return (
+      <div className="flex min-h-screen items-center justify-center gap-2 bg-canvas text-sm text-fg-muted">
+        <Spinner /> Loading…
+      </div>
+    );
   }
 
   const role = highestRole(roles, platformAdmin);
   // A platform admin also runs the platform console, whatever their role in
   // the institution they're working in.
-  const navItems = [
+  const items: NavItem[] = [
     ...(NAV_BY_ROLE[role] || []),
     ...(platformAdmin && role !== "PLATFORM" ? [{ href: "/dashboard/platform", label: "Platform", icon: "globe" as IconName }] : []),
   ];
-  // Longest matching href wins, so sub-pages (e.g. a cohort's detail page)
-  // highlight their parent without "/dashboard/student" swallowing every student page.
-  const activeHref = navItems
-    .filter((i) => pathname === i.href || pathname.startsWith(i.href + "/"))
-    .sort((x, y) => y.href.length - x.href.length)[0]?.href;
+  const nav: ShellItem[] = items.map((item) => ({
+    href: item.href,
+    label: item.label,
+    icon: <Icon name={item.icon} />,
+    ...(item.href === MESSAGES.href && unreadMessages > 0
+      ? { badge: unreadMessages > 99 ? "99+" : unreadMessages, badgeLabel: `${unreadMessages} unread` }
+      : {}),
+  }));
+
+  const account = (
+    <div className="space-y-2">
+      <div className="flex items-center gap-3 px-1">
+        {me?.profileImageUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={me.profileImageUrl} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover" />
+        ) : (
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-canvas text-xs font-semibold text-fg-muted ring-1 ring-line">
+            {me ? initials(me.fullName) : ""}
+          </span>
+        )}
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-fg">{me?.fullName ?? " "}</p>
+          <p className="truncate text-xs text-fg-subtle">{ROLE_LABEL[role]}</p>
+        </div>
+      </div>
+      <div className="flex min-h-11 items-center justify-between px-1">
+        <span className="text-sm text-fg-muted">Dark mode</span>
+        <ThemeToggle />
+      </div>
+      <InstallAppButton />
+      <Button variant="secondary" className="w-full" onClick={() => logout()}>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l5-5-5-5" /><path d="M15 12H4" />
+        </svg>
+        Sign out
+      </Button>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      {/* Mobile top bar — menu + wordmark only; the account card lives in the drawer */}
-      <div className="md:hidden fixed top-0 left-0 right-0 h-14 bg-[#0c1f4a] text-white flex items-center gap-3 px-4 z-30">
-        <button onClick={() => setMobileOpen(true)} aria-label="Open menu" className="p-1 -ml-1 text-blue-100 hover:text-white">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
-        <Wordmark href={HOME_BY_ROLE[role]} />
-        <div className="ml-auto"><NotificationBell unread={unread} /></div>
-      </div>
-
-      {mobileOpen && (
-        <div className="md:hidden fixed inset-0 bg-gray-950/50 z-40" onClick={() => setMobileOpen(false)} />
-      )}
-
-      {/* Sidebar */}
-      <aside
-        className={`w-64 shrink-0 z-50 flex flex-col overflow-hidden bg-[#0c1f4a] text-white
-          fixed md:sticky top-0 left-0 h-screen
-          transform transition-transform motion-reduce:transition-none
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}
-      >
-        {/* Soft light, as on the sign-in panel */}
-        <div className="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-blue-500/25 blur-3xl" />
-
-        <div className="relative px-5 h-16 flex items-center justify-between">
-          <Wordmark href={HOME_BY_ROLE[role]} />
-          <div className="hidden md:block"><NotificationBell unread={unread} /></div>
-          <button onClick={() => setMobileOpen(false)} aria-label="Close menu" className="md:hidden p-1 text-blue-100 hover:text-white">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        <p className="relative px-6 pt-4 pb-2 text-[10.5px] font-medium uppercase tracking-[0.2em] text-blue-200/50">
-          {ROLE_LABEL[role]} workspace
-        </p>
-
-        <nav className="relative flex-1 overflow-y-auto px-3 space-y-0.5">
-          {navItems.map((item) => {
-            const isActive = item.href === activeHref;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                className={`group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                  isActive ? "bg-white/10 text-white font-medium" : "text-blue-100/70 hover:text-white hover:bg-white/5"
-                }`}
-              >
-                {isActive && <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-blue-400" />}
-                <span className={isActive ? "text-blue-300" : "text-blue-200/50 group-hover:text-blue-200"}>
-                  <Icon name={item.icon} />
-                </span>
-                {item.label}
-                {item.href === MESSAGES.href && unreadMessages > 0 && (
-                  <span className="ml-auto grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white"
-                    aria-label={`${unreadMessages} unread`}>
-                    {unreadMessages > 99 ? "99+" : unreadMessages}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Account — pinned to the bottom of the sidebar */}
-        <div className="relative m-3 rounded-xl bg-white/[0.06] ring-1 ring-white/10 p-3">
-          <div className="flex items-center gap-3">
-            {me?.profileImageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={me.profileImageUrl} alt="" className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-white/20" />
-            ) : (
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-blue-500/30 text-xs font-semibold text-blue-50 ring-2 ring-white/10">
-                {me ? initials(me.fullName) : ""}
-              </span>
-            )}
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-white">{me?.fullName ?? " "}</p>
-              <p className="truncate text-xs text-blue-200/60">{ROLE_LABEL[role]}</p>
-            </div>
-          </div>
-          <InstitutionSwitcher />
-          <div className="mt-2 flex items-center justify-between px-1">
-            <span className="text-xs text-blue-100/70">Dark mode</span>
-            <ThemeToggle tone="onDark" />
-          </div>
-          <InstallAppButton />
-          <button
-            onClick={() => logout()}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm text-blue-100/80 ring-1 ring-white/10 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l5-5-5-5" /><path d="M15 12H4" />
-            </svg>
-            Sign out
-          </button>
-        </div>
-      </aside>
-
-      {/* Content */}
-      <main className="flex-1 min-w-0 pt-14 md:pt-0">
-        <div className="mx-auto w-full max-w-6xl md:px-4 md:pt-4 pb-10">{children}</div>
-      </main>
-    </div>
+    <AppShell
+      brand={<Wordmark href={HOME_BY_ROLE[role]} />}
+      switcher={<InstitutionSwitcher />}
+      nav={nav}
+      current={pathname}
+      account={account}
+      topBarExtra={<NotificationBell unread={unread} />}
+      headerExtra={<NotificationBell unread={unread} />}
+      contentClassName="mx-auto w-full max-w-6xl pb-10 md:px-4 md:pt-4"
+    >
+      {children}
+    </AppShell>
   );
 }

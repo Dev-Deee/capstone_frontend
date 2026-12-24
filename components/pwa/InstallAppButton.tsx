@@ -48,27 +48,27 @@ export default function InstallAppButton() {
   }
 
   return (
-    <div className="mt-2 px-1">
+    <div className="px-1">
       <div className="flex items-center justify-between gap-2">
         <button
           type="button"
           onClick={install}
           aria-expanded={ios && !available ? showIosHint : undefined}
-          className="flex items-center gap-2 rounded-md text-xs text-blue-100/70 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+          className="flex min-h-11 items-center gap-2 rounded-control text-sm text-fg-muted hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" />
           </svg>
           Install app
         </button>
-        <button type="button" onClick={dismiss} className="rounded-md text-[11px] text-blue-200/50 hover:text-blue-100">
+        <button type="button" onClick={dismiss} className="min-h-11 rounded-control px-1 text-xs text-fg-subtle hover:text-fg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
           Not now
         </button>
       </div>
       {showIosHint && (
-        <p className="mt-1.5 text-[11px] leading-snug text-blue-100/70">
-          In Safari, tap <span className="font-medium text-blue-50">Share</span>, then{" "}
-          <span className="font-medium text-blue-50">Add to Home Screen</span>.
+        <p className="pb-1 text-xs leading-snug text-fg-muted">
+          In Safari, tap <span className="font-medium text-fg">Share</span>, then{" "}
+          <span className="font-medium text-fg">Add to Home Screen</span>.
         </p>
       )}
     </div>
