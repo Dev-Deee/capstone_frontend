@@ -140,7 +140,13 @@ export default function StudentInvitesSection() {
         result.emailsSent ? `${result.emailsSent} email${result.emailsSent === 1 ? "" : "s"}` : "",
         result.smsSent ? `${result.smsSent} text${result.smsSent === 1 ? "" : "s"}` : "",
       ].filter(Boolean);
-      setMessage({ type: "success", text: `Sent code ${sharing.code} — ${parts.join(" and ")}.` });
+      // skipped: people who withdrew consent get no invitations (backend A3).
+      const skipped = result.skipped
+        ? ` ${result.skipped} skipped: ${result.skipped === 1 ? "that person has" : "those people have"} withdrawn consent, so Cadence doesn't send them invitations.`
+        : "";
+      setMessage(parts.length
+        ? { type: "success", text: `Sent code ${sharing.code} — ${parts.join(" and ")}.${skipped}` }
+        : { type: "error", text: `Nothing was sent.${skipped}` });
       setEmails("");
       setPhones("");
     } catch (err) {

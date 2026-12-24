@@ -287,7 +287,8 @@ export const cohortApi = {
     maxUses: number; useCount: number; valid: boolean; createdAt: string;
   }>>(`/api/cohorts/${cohortPublicId}/invite-codes`),
   sendInviteCode: (inviteCodePublicId: string, data: { emails: string[]; phoneNumbers: string[] }) =>
-      request<{ emailsSent: number; smsSent: number }>(
+      // skipped: addresses or numbers of people who withdrew consent (not sent).
+      request<{ emailsSent: number; smsSent: number; skipped: number }>(
         `/api/cohorts/invite-codes/${inviteCodePublicId}/send`, { method: "POST", body: JSON.stringify(data) }),
   join: (inviteCode: string) =>
       request<any>("/api/cohorts/join", { method: "POST", body: JSON.stringify({ inviteCode }) }),
