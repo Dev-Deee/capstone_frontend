@@ -49,6 +49,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/admin/override-reviews", label: "Override reviews", icon: "flag" },
     { href: "/dashboard/admin/at-risk", label: "At-risk attendance", icon: "pulse" },
     MESSAGES,
+    { href: "/dashboard/admin/account", label: "Account Settings", icon: "settings" },
   ],
   PLATFORM: [
     { href: "/dashboard/platform", label: "Platform", icon: "globe" },
@@ -68,6 +69,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/super-admin/override-reviews", label: "Override reviews", icon: "flag" },
     { href: "/dashboard/super-admin/at-risk", label: "At-risk attendance", icon: "pulse" },
     MESSAGES,
+    { href: "/dashboard/super-admin/account", label: "Account Settings", icon: "settings" },
   ],
 };
 
