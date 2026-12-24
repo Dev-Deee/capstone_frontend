@@ -484,6 +484,41 @@ export const adminAttendanceApi = {
   }>>(`/api/admin/attendance/cohorts/${cohortPublicId}/summary`),
 };
 
+// --- At-risk attendance flags (PRD 13.3, 14; backend B1) ---
+// Staff only: students never see their flags. Subject fields are null for a
+// cohort-wide pattern. stillPresent is false once the nightly run no longer
+// finds the pattern; the flag stays until someone resolves it.
+export type AtRiskStatus = "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
+export type AtRiskType = "LOW_ATTENDANCE" | "CONSECUTIVE_ABSENCES" | "SEVERAL_SUBJECTS" | "LOW_DAILY_CHECK_IN";
+export interface AtRiskFlag {
+  publicId: string;
+  studentPublicId: string;
+  studentName: string;
+  cohortPublicId: string;
+  cohortName: string;
+  subjectPublicId: string | null;
+  subjectName: string | null;
+  flagType: AtRiskType;
+  summary: string;
+  metrics: string;
+  status: AtRiskStatus;
+  stillPresent: boolean;
+  detectedAt: string;
+  lastCheckedAt: string;
+  acknowledgedAt: string | null;
+  resolvedAt: string | null;
+  note: string | null;
+}
+export const atRiskApi = {
+  list: () => request<AtRiskFlag[]>("/api/attendance/at-risk-flags"),
+  get: (publicId: string) => request<AtRiskFlag>(`/api/attendance/at-risk-flags/${publicId}`),
+  acknowledge: (publicId: string) =>
+    request<AtRiskFlag>(`/api/attendance/at-risk-flags/${publicId}/acknowledge`, { method: "POST" }),
+  resolve: (publicId: string, note: string) =>
+    request<AtRiskFlag>(`/api/attendance/at-risk-flags/${publicId}/resolve`,
+      { method: "POST", body: JSON.stringify({ note: note.trim() || null }) }),
+};
+
 // --- Assignments ---
 export const assignmentApi = {
   create: (data: {
