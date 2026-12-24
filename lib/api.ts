@@ -888,3 +888,73 @@ export const consentApi = {
   withdraw: (type: ConsentType) =>
     request<ConsentStatus>("/api/consent/withdraw", { method: "POST", body: JSON.stringify({ type }) }),
 };
+
+// --- Disputes (B2). Students see "Ask about this" and "My questions"; staff and the API say "dispute". ---
+export type DisputeKind = "CLASS_ATTENDANCE" | "DAILY_CHECK_IN" | "GRADE";
+export type DisputeStatus = "OPEN" | "IN_REVIEW" | "RESOLVED" | "WITHDRAWN";
+export type DisputeOutcome = "UPHELD" | "NOT_UPHELD";
+export interface Dispute {
+  publicId: string;
+  kind: DisputeKind;
+  status: DisputeStatus;
+  outcome: DisputeOutcome | null;
+  studentPublicId: string;
+  studentName: string;
+  cohortPublicId: string;
+  cohortName: string;
+  subjectPublicId: string | null;
+  subjectName: string | null;
+  itemPublicId: string;
+  itemLabel: string;
+  itemDate: string | null;
+  // The record as it stands ("ABSENT" with no record), or the grade in words.
+  currentValue: string;
+  gradingType: "MARKS" | "PERCENTAGE" | "PASS_FAIL" | "FEEDBACK_ONLY" | null;
+  maxMarks: number | null;
+  requestedStatus: "PRESENT" | "LATE" | null;
+  reason: string;
+  resolutionNote: string | null;
+  resolvedByName: string | null;
+  createdAt: string;
+  reviewStartedAt: string | null;
+  resolvedAt: string | null;
+  withdrawnAt: string | null;
+  // Only for admins with MANAGE_DISPUTES and the super admin.
+  passedToAdminAt: string | null;
+  passedByName: string | null;
+  adminNote: string | null;
+  canUphold: boolean;
+  canDecline: boolean;
+  canPass: boolean;
+}
+export interface RaiseDispute {
+  kind: DisputeKind;
+  sessionPublicId?: string;
+  resumptionSessionPublicId?: string;
+  submissionPublicId?: string;
+  requestedStatus?: "PRESENT" | "LATE";
+  reason: string;
+}
+export interface ResolveDispute {
+  outcome: DisputeOutcome;
+  note?: string;
+  correctedStatus?: "PRESENT" | "LATE";
+  score?: number;
+  passed?: boolean;
+  feedback?: string;
+}
+export const disputeApi = {
+  raise: (body: RaiseDispute) => request<Dispute>("/api/disputes", { method: "POST", body: JSON.stringify(body) }),
+  mine: () => request<Dispute[]>("/api/disputes/mine"),
+  withdraw: (publicId: string) => request<Dispute>(`/api/disputes/${publicId}/withdraw`, { method: "POST" }),
+  list: (filters: { status?: DisputeStatus; cohortPublicId?: string; kind?: DisputeKind } = {}) => {
+    const q = new URLSearchParams(Object.entries(filters).filter(([, v]) => v) as [string, string][]).toString();
+    return request<Dispute[]>(`/api/disputes${q ? `?${q}` : ""}`);
+  },
+  get: (publicId: string) => request<Dispute>(`/api/disputes/${publicId}`),
+  startReview: (publicId: string) => request<Dispute>(`/api/disputes/${publicId}/start-review`, { method: "POST" }),
+  passToAdmin: (publicId: string, note: string) =>
+    request<Dispute>(`/api/disputes/${publicId}/pass-to-admin`, { method: "POST", body: JSON.stringify({ note }) }),
+  resolve: (publicId: string, body: ResolveDispute) =>
+    request<Dispute>(`/api/disputes/${publicId}/resolve`, { method: "POST", body: JSON.stringify(body) }),
+};

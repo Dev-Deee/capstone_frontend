@@ -12,7 +12,7 @@ import { useUnreadCount } from "@/components/notifications/useUnreadCount";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { useMessageUnread } from "@/components/messages/useMessageUnread";
 
-type IconName = "home" | "book" | "settings" | "people" | "calendar" | "building" | "layers" | "mail" | "classes" | "chart" | "globe" | "check" | "chat" | "flag" | "pulse";
+type IconName = "home" | "book" | "settings" | "people" | "calendar" | "building" | "layers" | "mail" | "classes" | "chart" | "globe" | "check" | "chat" | "flag" | "pulse" | "question";
 
 interface NavItem {
   href: string;
@@ -27,6 +27,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
   STUDENT: [
     { href: "/dashboard/student", label: "Dashboard", icon: "home" },
     { href: "/dashboard/student/learning", label: "My Learning", icon: "book" },
+    { href: "/dashboard/student/questions", label: "My questions", icon: "question" },
     MESSAGES,
     { href: "/dashboard/student/profile", label: "Account Settings", icon: "settings" },
   ],
@@ -37,6 +38,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/facilitator/at-risk", label: "At-risk attendance", icon: "pulse" },
     MESSAGES,
     { href: "/dashboard/facilitator/analytics", label: "Analytics", icon: "chart" },
+    { href: "/dashboard/facilitator/disputes", label: "Disputes", icon: "question" },
     { href: "/dashboard/facilitator/profile", label: "Account Settings", icon: "settings" },
   ],
   ADMIN: [
@@ -48,6 +50,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/admin/attendance", label: "Attendance", icon: "calendar" },
     { href: "/dashboard/admin/override-reviews", label: "Override reviews", icon: "flag" },
     { href: "/dashboard/admin/at-risk", label: "At-risk attendance", icon: "pulse" },
+    { href: "/dashboard/admin/disputes", label: "Disputes", icon: "question" },
     MESSAGES,
     { href: "/dashboard/admin/account", label: "Account Settings", icon: "settings" },
   ],
@@ -68,6 +71,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/admin/attendance", label: "Attendance", icon: "calendar" },
     { href: "/dashboard/super-admin/override-reviews", label: "Override reviews", icon: "flag" },
     { href: "/dashboard/super-admin/at-risk", label: "At-risk attendance", icon: "pulse" },
+    { href: "/dashboard/super-admin/disputes", label: "Disputes", icon: "question" },
     MESSAGES,
     { href: "/dashboard/super-admin/account", label: "Account Settings", icon: "settings" },
   ],
@@ -114,6 +118,7 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
   chat: <><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z" /><path d="M8.5 10.5h7M8.5 13.5h4.5" /></>,
   flag: <><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></>,
   pulse: <><circle cx="10" cy="8" r="3.5" /><path d="M3.5 20a6.5 6.5 0 0 1 13 0" /><circle cx="18.5" cy="6.5" r="2" /></>,
+  question: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4v.8" /><path d="M12 17h.01" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" /></>,
 };
 

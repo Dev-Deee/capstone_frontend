@@ -6,6 +6,7 @@ import { submissionApi, assignmentApi, extensionRequestApi } from "@/lib/api";
 import { useCohortParam } from "@/components/student/CohortSwitcher";
 import ListToolbar from "@/components/ui/ListToolbar";
 import { gradeText } from "@/lib/grading";
+import { AskAboutThis, useMyQuestions, withinWindow } from "@/components/disputes/Disputes";
 
 type SubmissionEntry = {
   submission: any;
@@ -217,6 +218,7 @@ export default function StudentAssignmentsSection() {
   const [filter, setFilter] = useState<Filter | null>(() => requestedFilter(show));
   const [search, setSearch] = useState("");
   const [open, setOpen] = useState<{ id: string; kind: "submit" | "extension" } | null>(null);
+  const questions = useMyQuestions();
 
   function loadData() {
     submissionApi
@@ -359,6 +361,14 @@ export default function StudentAssignmentsSection() {
                         {redo ? "What to change" : grade ? `Grade: ${grade}` : "Feedback"}
                       </p>
                       {submission.feedback && <p className={`mt-0.5 whitespace-pre-wrap text-sm ${redo ? "text-amber-800" : "text-gray-700"}`}>{submission.feedback}</p>}
+                      {/* B2: a released grade can be questioned within the window. */}
+                      {!redo && (questions.byItem.has(submission.publicId) || withinWindow(assignment?.gradesReleasedAt)) && (
+                        <div className="mt-2">
+                          <AskAboutThis kind="GRADE" itemPublicId={submission.publicId}
+                            what={`The grade for ${assignment?.title ?? "this assignment"}`}
+                            existing={questions.byItem.get(submission.publicId)} onAsked={questions.reload} />
+                        </div>
+                      )}
                     </div>
                   )}
 
