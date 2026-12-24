@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { submissionApi, assignmentApi, extensionRequestApi } from "@/lib/api";
+import { useCohortParam } from "@/components/student/CohortSwitcher";
 import ListToolbar from "@/components/ui/ListToolbar";
 import { gradeText } from "@/lib/grading";
 
@@ -209,6 +210,7 @@ function requestedFilter(show: string | null): Filter | null {
 
 export default function StudentAssignmentsSection() {
   const show = useSearchParams().get("show");
+  const cohort = useCohortParam();
   const [entries, setEntries] = useState<SubmissionEntry[]>([]);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -218,7 +220,7 @@ export default function StudentAssignmentsSection() {
 
   function loadData() {
     submissionApi
-      .getMine()
+      .getMine(cohort)
       .then((submissions) => Promise.all(
         submissions.map((sub: any) =>
           assignmentApi.getOne(sub.assignmentPublicId)
@@ -229,7 +231,8 @@ export default function StudentAssignmentsSection() {
       .finally(() => setIsLoading(false));
   }
 
-  useEffect(() => { loadData(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { loadData(); }, [cohort]);
   // Following another reminder while already on this page switches the pile.
   useEffect(() => { const f = requestedFilter(show); if (f) setFilter(f); }, [show]);
 
