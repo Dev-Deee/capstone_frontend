@@ -1,6 +1,6 @@
 import { test, expect } from "../support/fixtures";
 import { RUN } from "../support/env";
-import { call, inviteAndAccept, ok, registerStudent } from "../support/school";
+import { call, inviteAndAccept, login, ok, registerStudent } from "../support/school";
 
 // At-risk attendance flags (backend B1, #43). The nightly job is off by
 // default (#46), so start the backend for this spec with
@@ -35,10 +35,10 @@ test("a student who misses every class is flagged overnight, and their facilitat
   await registerStudent(request, code.code, present);
   absent.id = await registerStudent(request, code.code, away);
   absent.name = `${away.first} ${away.last}`;
-  const presentToken = (await ok(request, null, "POST", "/api/auth/login", { email: present.email, password: school.password })).accessToken;
-  absent.token = (await ok(request, null, "POST", "/api/auth/login", { email: away.email, password: school.password })).accessToken;
+  const presentToken = (await login(request, present.email)).accessToken;
+  absent.token = (await login(request, away.email)).accessToken;
 
-  const ft = (await ok(request, null, "POST", "/api/auth/login", { email: fac.email, password: school.password })).accessToken;
+  const ft = (await login(request, fac.email)).accessToken;
   for (let i = 0; i < 4; i++) {
     const s = await ok(request, ft, "POST", "/api/sessions",
       { cohortPublicId: cohort.publicId, subjectPublicId: school.subject, expiryMinutes: 10 });
