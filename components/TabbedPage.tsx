@@ -9,21 +9,28 @@ export type Tab = { id: string; label: string; content: ReactNode };
 
 // Page title + tab bar, with the active tab kept in ?tab= so links and
 // redirects from the old standalone pages can land on a specific tab.
-type Props = { title: string; description?: string; eyebrow?: string; tabs: Tab[] };
+// `toolbar` sits between the title and the tabs (the student's cohort
+// switcher); its ?cohort= choice is kept when the tab changes.
+type Props = { title: string; description?: string; eyebrow?: string; tabs: Tab[]; toolbar?: ReactNode };
 
-function Tabs({ title, description, eyebrow, tabs }: Props) {
+function Tabs({ title, description, eyebrow, tabs, toolbar }: Props) {
+  const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const requested = useSearchParams().get("tab");
+  const requested = params.get("tab");
   const active = tabs.find((t) => t.id === requested) ?? tabs[0];
 
   return (
     <div className="p-6">
       <PageHeader eyebrow={eyebrow} title={title} description={description} />
+      {toolbar}
       <TabBar
         tabs={tabs}
         active={active.id}
-        onChange={(id) => router.replace(`${pathname}?tab=${id}`)}
+        onChange={(id) => {
+          const cohort = params.get("cohort");
+          router.replace(`${pathname}?tab=${id}${cohort ? `&cohort=${encodeURIComponent(cohort)}` : ""}`);
+        }}
       />
       {active.content}
     </div>

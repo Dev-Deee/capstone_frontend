@@ -373,17 +373,22 @@ export const attendanceApi = {
 };
 
 export const studentAttendanceApi = {
-  getSummary: () => request<{
+  // cohortPublicId: one of the student's cohorts; left out, all of them here.
+  getSummary: (cohortPublicId?: string) => request<{
     totalDays: number; daysPresent: number; daysAbsent: number;
     percentPresent: number; cohortName: string;
-  }>("/api/resumption-attendance/me/summary"),
-  getHistory: () => request<Array<{
+  }>(withCohort("/api/resumption-attendance/me/summary", cohortPublicId)),
+  getHistory: (cohortPublicId?: string) => request<Array<{
     sessionPublicId: string; date: string; status: string; checkedInAt: string | null;
-  }>>("/api/resumption-attendance/me/history"),
-  getClassHistory: () => request<Array<{
+  }>>(withCohort("/api/resumption-attendance/me/history", cohortPublicId)),
+  getClassHistory: (cohortPublicId?: string) => request<Array<{
     sessionPublicId: string; date: string; subjectName: string; status: string; markedAt: string | null;
-  }>>("/api/students/me/session-attendance-history"),
+  }>>(withCohort("/api/students/me/session-attendance-history", cohortPublicId)),
 };
+
+function withCohort(path: string, cohortPublicId?: string) {
+  return cohortPublicId ? `${path}?cohortPublicId=${encodeURIComponent(cohortPublicId)}` : path;
+}
 
 // --- Resumption Sessions & Attendance (Tier 1) ---
 export const resumptionApi = {
@@ -589,7 +594,7 @@ export const submissionApi = {
     formData.append("submissionType", "FILE");
     return submitForm(submissionPublicId, formData);
   },
-  getMine: () => request<any[]>("/api/submissions/mine"),
+  getMine: (cohortPublicId?: string) => request<any[]>(withCohort("/api/submissions/mine", cohortPublicId)),
 };
 
 // --- Review & grading ---

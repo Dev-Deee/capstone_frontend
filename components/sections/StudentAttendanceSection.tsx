@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { studentAttendanceApi } from "@/lib/api";
 import TabBar from "@/components/TabBar";
 import StatusBadge from "@/components/AttendanceStatusBadge";
+import { useCohortParam } from "@/components/student/CohortSwitcher";
 
 interface Summary {
   totalDays: number;
@@ -53,11 +54,15 @@ export default function StudentAttendanceSection() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const cohort = useCohortParam();
+
   useEffect(() => {
+    setIsLoading(true);
+    setError(null);
     Promise.all([
-      studentAttendanceApi.getSummary(),
-      studentAttendanceApi.getHistory(),
-      studentAttendanceApi.getClassHistory(),
+      studentAttendanceApi.getSummary(cohort),
+      studentAttendanceApi.getHistory(cohort),
+      studentAttendanceApi.getClassHistory(cohort),
     ])
       .then(([s, h, c]) => {
         setSummary(s);
@@ -66,7 +71,7 @@ export default function StudentAttendanceSection() {
       })
       .catch((err) => setError(err.message))
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [cohort]);
 
   if (isLoading) {
     return <div className="flex items-center justify-center h-64 text-gray-400 text-sm">Loading…</div>;
