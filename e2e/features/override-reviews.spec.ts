@@ -50,9 +50,13 @@ test("a facilitator over the override alert rate is flagged, and the owner is to
       { status: "LATE", reason: "Arrived after the code changed (E2E)" });
   }
 
-  const flags = await ok<any[]>(request, t, "GET", "/api/attendance/override-flags");
-  const flag = flags.find((f) => f.facilitatorPublicId === facilitatorId);
-  expect(flag, "the founder sees the new flag").toBeTruthy();
+  // The re-check runs after each override commits, in the background.
+  let flag: any;
+  await expect.poll(async () => {
+    const flags = await ok<any[]>(request, t, "GET", "/api/attendance/override-flags");
+    flag = flags.find((f) => f.facilitatorPublicId === facilitatorId);
+    return Boolean(flag);
+  }, { message: "the founder sees the new flag", timeout: 20_000 }).toBe(true);
   expect(flag.ratePercent).toBe(20);
   flagId = flag.publicId;
 
