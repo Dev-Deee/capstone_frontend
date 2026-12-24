@@ -1,0 +1,69 @@
+/* Design tokens (D2): direction B, "Calm blue". See docs/design/design-system.md.
+   Light is the default and the design target. Dark has token-level support
+   only: every token has a dark value, but dark isn't designed screen by screen.
+   Colours are space-separated RGB so Tailwind can apply opacity
+   (bg-accent/10). Screens move onto these tokens in D3 and D4; until then
+   the older palette in palette.css stays for the screens that use it. */
+:root {
+  /* Colour */
+  --c-canvas: 247 248 250;       /* #F7F8FA page background */
+  --c-panel: 255 255 255;        /* #FFFFFF cards, inputs, menus */
+  --c-line: 226 229 234;         /* #E2E5EA dividers, card borders (decorative) */
+  --c-edge: 132 141 157;         /* #848D9D control edges, 3.35:1 on white */
+  --c-fg: 21 26 35;              /* #151A23 text, 17.4:1 */
+  --c-fg-muted: 75 85 101;       /* #4B5565 secondary text, 7.5:1 */
+  --c-fg-subtle: 103 113 133;    /* #677185 hints, metadata, 4.9:1 */
+  --c-accent: 43 85 199;         /* #2B55C7 primary action, focus, links, active nav: 6.5:1 */
+  --c-accent-hover: 34 69 166;   /* #2245A6 */
+  --c-accent-tint: 238 242 251;  /* #EEF2FB active nav, selected rows */
+  --c-on-accent: 255 255 255;    /* text on the accent */
+  --c-success: 21 128 61;        /* #15803D */
+  --c-success-tint: 236 253 243;
+  --c-warning: 161 98 7;         /* #A16207 */
+  --c-warning-tint: 254 247 230;
+  --c-danger: 185 28 28;         /* #B91C1C */
+  --c-danger-hover: 153 27 27;
+  --c-danger-tint: 253 236 236;
+  --c-on-danger: 255 255 255;
+  --c-scrim: 21 26 35;           /* behind dialogs, at 40% */
+
+  /* Radius */
+  --radius-control: 8px;         /* buttons, inputs, badges' corners stay pill */
+  --radius-card: 12px;           /* cards, dialogs, menus */
+
+  /* Elevation: overlays only (menus, dialogs, toasts). Cards have a border, no shadow. */
+  --shadow-overlay: 0 8px 24px rgb(21 26 35 / 0.12), 0 1px 2px rgb(21 26 35 / 0.08);
+
+  /* Motion */
+  --motion-fast: 120ms;          /* hover, press, focus */
+  --motion-base: 200ms;          /* menus, dialogs, toasts entering */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dark {
+  --c-canvas: 19 21 29;          /* #13151D */
+  --c-panel: 28 31 42;           /* #1C1F2A */
+  --c-line: 46 51 66;            /* #2E3342 */
+  --c-edge: 107 116 135;         /* #6B7487, 3.5:1 on panel */
+  --c-fg: 236 239 245;           /* 14.3:1 on panel */
+  --c-fg-muted: 180 187 200;     /* 8.5:1 */
+  --c-fg-subtle: 143 152 169;    /* 5.7:1 */
+  --c-accent: 138 166 242;       /* #8AA6F2, 6.9:1 on panel */
+  --c-accent-hover: 169 190 246;
+  --c-accent-tint: 31 42 71;     /* accent on it: 6.0:1 */
+  --c-on-accent: 11 16 32;       /* dark text on the light accent: 8.0:1 */
+  --c-success: 74 222 128;
+  --c-success-tint: 18 48 31;
+  --c-warning: 251 191 36;
+  --c-warning-tint: 51 40 15;
+  --c-danger: 248 113 113;
+  --c-danger-hover: 252 165 165;
+  --c-danger-tint: 58 22 24;
+  --c-on-danger: 11 16 32;
+  --c-scrim: 0 0 0;
+  --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --motion-fast: 0ms; --motion-base: 0ms; }
+}
