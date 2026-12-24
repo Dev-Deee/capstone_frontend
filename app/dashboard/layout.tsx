@@ -12,7 +12,7 @@ import { useUnreadCount } from "@/components/notifications/useUnreadCount";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { useMessageUnread } from "@/components/messages/useMessageUnread";
 
-type IconName = "home" | "book" | "settings" | "people" | "calendar" | "building" | "layers" | "mail" | "classes" | "chart" | "globe" | "check" | "chat";
+type IconName = "home" | "book" | "settings" | "people" | "calendar" | "building" | "layers" | "mail" | "classes" | "chart" | "globe" | "check" | "chat" | "flag";
 
 interface NavItem {
   href: string;
@@ -45,10 +45,12 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/admin/cohorts", label: "Cohorts & Subjects", icon: "layers" },
     { href: "/dashboard/admin/courses", label: "Courses", icon: "book" },
     { href: "/dashboard/admin/attendance", label: "Attendance", icon: "calendar" },
+    { href: "/dashboard/admin/override-reviews", label: "Override reviews", icon: "flag" },
     MESSAGES,
   ],
   PLATFORM: [
     { href: "/dashboard/platform", label: "Platform", icon: "globe" },
+    { href: "/dashboard/platform/override-reviews", label: "Override reviews", icon: "flag" },
     { href: "/dashboard/platform/account", label: "Account", icon: "settings" },
   ],
   SUPER_ADMIN: [
@@ -61,6 +63,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/super-admin/invites", label: "Invites", icon: "mail" },
     { href: "/dashboard/super-admin/users", label: "Users & Roles", icon: "people" },
     { href: "/dashboard/admin/attendance", label: "Attendance", icon: "calendar" },
+    { href: "/dashboard/super-admin/override-reviews", label: "Override reviews", icon: "flag" },
     MESSAGES,
   ],
 };
@@ -104,6 +107,7 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
   chart: <><path d="M3 3v18h18" /><path d="M7 15v2M11 11v6M15 7v10M19 12v5" /></>,
   check: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 3.5V5h6V3.5" /><path d="m8.5 13 2.5 2.5 4.5-5" /></>,
   chat: <><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z" /><path d="M8.5 10.5h7M8.5 13.5h4.5" /></>,
+  flag: <><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" /></>,
 };
 

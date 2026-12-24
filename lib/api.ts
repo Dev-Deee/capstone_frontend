@@ -781,6 +781,50 @@ export const platformApi = {
     }),
 };
 
+// --- Override review flags (PRD 6.6) ---
+// A facilitator whose share of manual overrides went over the alert rate.
+// Totals are null for a reviewer who may see only some of the cohorts.
+export type FlagStatus = "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
+export interface OverrideReviewFlag {
+  publicId: string;
+  institutionPublicId: string;
+  institutionName: string;
+  facilitatorPublicId: string;
+  facilitatorName: string;
+  status: FlagStatus;
+  routedTo: "REVIEWERS" | "INSTITUTION_OWNERS" | "PLATFORM_ADMINS" | "NONE";
+  windowStart: string;
+  windowEnd: string;
+  overrideCount: number | null;
+  recordCount: number | null;
+  ratePercent: number | null;
+  alertPercent: number;
+  targetPercent: number;
+  cohorts: { cohortPublicId: string; cohortName: string; overrideCount: number; recordCount: number }[];
+  note: string | null;
+  createdAt: string;
+  acknowledgedAt: string | null;
+  resolvedAt: string | null;
+}
+// Reviewers at this institution, or (platform) flags nobody here could review.
+export const overrideReviewApi = {
+  list: () => request<OverrideReviewFlag[]>("/api/attendance/override-flags"),
+  get: (publicId: string) => request<OverrideReviewFlag>(`/api/attendance/override-flags/${publicId}`),
+  acknowledge: (publicId: string) =>
+    request<OverrideReviewFlag>(`/api/attendance/override-flags/${publicId}/acknowledge`, { method: "POST" }),
+  resolve: (publicId: string, note: string) =>
+    request<OverrideReviewFlag>(`/api/attendance/override-flags/${publicId}/resolve`,
+      { method: "POST", body: JSON.stringify({ note: note.trim() || null }) }),
+};
+export const platformOverrideReviewApi = {
+  list: () => request<OverrideReviewFlag[]>("/api/platform/override-flags"),
+  acknowledge: (publicId: string) =>
+    request<OverrideReviewFlag>(`/api/platform/override-flags/${publicId}/acknowledge`, { method: "POST" }),
+  resolve: (publicId: string, note: string) =>
+    request<OverrideReviewFlag>(`/api/platform/override-flags/${publicId}/resolve`,
+      { method: "POST", body: JSON.stringify({ note: note.trim() || null }) }),
+};
+
 // --- Consent (privacy notice) ---
 export type ConsentType = "GENERAL" | "GPS";
 export interface ConsentStatus {
