@@ -12,7 +12,7 @@ import { useUnreadCount } from "@/components/notifications/useUnreadCount";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { useMessageUnread } from "@/components/messages/useMessageUnread";
 
-type IconName = "home" | "book" | "settings" | "people" | "calendar" | "building" | "layers" | "mail" | "classes" | "chart" | "globe" | "check" | "chat" | "flag";
+type IconName = "home" | "book" | "settings" | "people" | "calendar" | "building" | "layers" | "mail" | "classes" | "chart" | "globe" | "check" | "chat" | "flag" | "pulse";
 
 interface NavItem {
   href: string;
@@ -34,6 +34,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/facilitator", label: "Overview", icon: "home" },
     { href: "/dashboard/facilitator/classes", label: "My Classes", icon: "classes" },
     { href: "/dashboard/facilitator/courses", label: "Courses", icon: "book" },
+    { href: "/dashboard/facilitator/at-risk", label: "At-risk attendance", icon: "pulse" },
     MESSAGES,
     { href: "/dashboard/facilitator/analytics", label: "Analytics", icon: "chart" },
     { href: "/dashboard/facilitator/profile", label: "Account Settings", icon: "settings" },
@@ -46,6 +47,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/admin/courses", label: "Courses", icon: "book" },
     { href: "/dashboard/admin/attendance", label: "Attendance", icon: "calendar" },
     { href: "/dashboard/admin/override-reviews", label: "Override reviews", icon: "flag" },
+    { href: "/dashboard/admin/at-risk", label: "At-risk attendance", icon: "pulse" },
     MESSAGES,
   ],
   PLATFORM: [
@@ -64,6 +66,7 @@ const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { href: "/dashboard/super-admin/users", label: "Users & Roles", icon: "people" },
     { href: "/dashboard/admin/attendance", label: "Attendance", icon: "calendar" },
     { href: "/dashboard/super-admin/override-reviews", label: "Override reviews", icon: "flag" },
+    { href: "/dashboard/super-admin/at-risk", label: "At-risk attendance", icon: "pulse" },
     MESSAGES,
   ],
 };
@@ -108,6 +111,7 @@ const ICON_PATHS: Record<IconName, React.ReactNode> = {
   check: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M9 3.5V5h6V3.5" /><path d="m8.5 13 2.5 2.5 4.5-5" /></>,
   chat: <><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z" /><path d="M8.5 10.5h7M8.5 13.5h4.5" /></>,
   flag: <><path d="M5 21V4" /><path d="M5 4h11l-2 4 2 4H5" /></>,
+  pulse: <><circle cx="10" cy="8" r="3.5" /><path d="M3.5 20a6.5 6.5 0 0 1 13 0" /><circle cx="18.5" cy="6.5" r="2" /></>,
   globe: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18" /><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18" /></>,
 };
 
