@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { authApi, consentApi, inviteApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { Container } from "@/components/ds";
 import Logo from "@/components/marketing/Logo";
 import PasswordChecklist from "@/components/PasswordChecklist";
 import { passwordError } from "@/lib/validation";
@@ -157,7 +158,7 @@ function AcceptInviteContent() {
 export default function AcceptInvitePage() {
   return (
     <div className="min-h-screen bg-surface">
-      <header className="mx-auto flex h-16 max-w-6xl items-center px-6"><Logo /></header>
+      <Container as="header" className="flex h-16 items-center"><Logo /></Container>
       <main className="mx-auto max-w-md px-6 pb-24 pt-10 rise-in">
         <Suspense fallback={<p className="text-sm text-gray-400">Loading…</p>}>
           <AcceptInviteContent />

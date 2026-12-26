@@ -6,6 +6,8 @@ import Link from "next/link";
 import { authApi } from "@/lib/api";
 import { setTokens } from "@/lib/api";
 import PasswordChecklist from "@/components/PasswordChecklist";
+import Logo from "@/components/marketing/Logo";
+import { Container } from "@/components/ds";
 import { emailError, normalizePhone, passwordError, phoneError } from "@/lib/validation";
 
 export default function RegisterPage() {
@@ -59,7 +61,9 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-10">
+    <div className="min-h-screen bg-gray-50">
+      <Container as="header" className="flex h-16 items-center"><Logo /></Container>
+      <main className="flex justify-center px-gutter pb-16 pt-6">
       <div className="w-full max-w-sm bg-surface p-8 rounded-lg shadow-sm border border-gray-200">
         <h1 className="text-xl font-semibold text-gray-900 mb-1">Create your account</h1>
         <p className="text-sm text-gray-500 mb-6">
@@ -213,6 +217,7 @@ export default function RegisterPage() {
           </Link>
         </p>
       </div>
+      </main>
     </div>
   );
 }

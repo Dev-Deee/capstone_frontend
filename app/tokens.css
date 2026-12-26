@@ -34,6 +34,15 @@
   /* Elevation: overlays only (menus, dialogs, toasts). Cards have a border, no shadow. */
   --shadow-overlay: 0 8px 24px rgb(21 26 35 / 0.12), 0 1px 2px rgb(21 26 35 / 0.08);
 
+  /* Layout. One container for the public pages (landing, sign-in, register,
+     invite, consent); app pages fill the space beside the menu up to
+     --container-app; forms and running text stay at --measure. Tables use
+     whatever width they're given. */
+  --container-page: 80rem;       /* 1280px */
+  --container-app: 87.5rem;      /* 1400px */
+  --measure: 45rem;              /* 720px reading width */
+  --gutter: 1.5rem;              /* 24px; 32px from 1024px up */
+
   /* Motion */
   --motion-fast: 120ms;          /* hover, press, focus */
   --motion-base: 200ms;          /* menus, dialogs, toasts entering */
@@ -62,6 +71,10 @@
   --c-on-danger: 11 16 32;
   --c-scrim: 0 0 0;
   --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4);
+}
+
+@media (min-width: 1024px) {
+  :root { --gutter: 2rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import SiteHeader from "@/components/marketing/SiteHeader";
 import Logo from "@/components/marketing/Logo";
 import Link from "next/link";
+import { Container } from "@/components/ds";
 
 // Public, unauthenticated pages (landing, institution sign-up). Kept apart from
 // the app shell so they can change independently of the product UI.
@@ -17,14 +18,14 @@ export default function MarketingLayout({ children }: { children: ReactNode }) {
       <SiteHeader />
       {children}
       <footer className="border-t border-gray-100">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-10 sm:flex-row">
+        <Container className="flex flex-col items-center justify-between gap-4 py-10 sm:flex-row">
           <Logo />
           <nav className="flex items-center gap-6 text-sm text-gray-500">
             <Link href="/login" className="hover:text-gray-900">Sign in</Link>
             <Link href="/signup" className="hover:text-gray-900">Create an institution</Link>
           </nav>
           <p className="text-sm text-gray-400">© {new Date().getFullYear()} Cadence</p>
-        </div>
+        </Container>
       </footer>
     </div>
   );

@@ -15,5 +15,6 @@ export { Banner, type BannerTone } from "./Banner";
 export { EmptyState } from "./EmptyState";
 export { Skeleton, SkeletonRows } from "./Skeleton";
 export { PageHeader } from "./PageHeader";
+export { Container } from "./Container";
 export { DataTable, THead, HeadCell, Row, Cell } from "./Table";
 export { AppShell, SwitcherButton, activeHref, type NavItem } from "./AppShell";
