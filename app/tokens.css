@@ -38,7 +38,7 @@
      invite, consent); app pages fill the space beside the menu up to
      --container-app; forms and running text stay at --measure. Tables use
      whatever width they're given. */
-  --container-page: 80rem;       /* 1280px */
+  --container-page: 90rem;       /* 1440px */
   --container-app: 87.5rem;      /* 1400px */
   --measure: 45rem;              /* 720px reading width */
   --gutter: 1.5rem;              /* 24px; 32px from 1024px up */

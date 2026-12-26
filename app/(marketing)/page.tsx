@@ -45,15 +45,15 @@ export default function LandingPage() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_70%_0%,rgba(37,99,235,0.08),transparent_70%)]" />
-        <Container className="relative grid items-center gap-16 pb-24 pt-16 sm:pt-24 lg:grid-cols-[1.1fr_1fr] xl:gap-24">
+        <Container className="relative grid items-center gap-16 pb-24 pt-16 sm:pt-24 lg:grid-cols-[1.1fr_1fr] xl:gap-24 2xl:grid-cols-[1fr_1.1fr]">
           <div className="rise-in">
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-blue-600">Academic operations</p>
-            <h1 className="mt-5 font-display text-[52px] leading-[1.02] tracking-[-0.01em] text-gray-900 sm:text-[72px] lg:text-[88px] xl:text-[104px]">
+            <h1 className="mt-5 font-display text-[52px] leading-[1.02] tracking-[-0.01em] text-gray-900 sm:text-[72px] lg:text-[88px] xl:text-[104px] 2xl:text-[120px]">
               Every class,
               <br />
               <span className="italic text-blue-700">accounted for.</span>
             </h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-gray-600 lg:text-lg">
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-gray-600 lg:text-lg 2xl:text-xl">
               Cadence runs the daily rhythm of cohort-based programmes — check-in, class attendance,
               coursework, and the people behind them — in one calm, auditable place.
             </p>

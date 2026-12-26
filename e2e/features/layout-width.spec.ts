@@ -8,8 +8,9 @@ import type { Page } from "@playwright/test";
 // share of the viewport.
 
 const SHARE = {
-  // Public pages: a 1280 px container with 32 px gutters is 1216 px of content.
-  public: { 1440: 0.8, 1920: 0.6 },
+  // Public pages: a 1440 px container with 32 px gutters is 1376 px of content
+  // (95.6% at 1440, 71.7% at 1920).
+  public: { 1440: 0.9, 1920: 0.7 },
   // App pages: up to 1400 px beside a 256 px sidebar, with 24 px gutters.
   app: { 1440: 0.76, 1920: 0.68 },
 } as const;

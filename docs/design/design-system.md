@@ -51,7 +51,7 @@ browser). The operating system's setting is not followed.
 
 | Token (Tailwind name) | Value | Use |
 |---|---|---|
-| `--container-page` (`max-w-page`) | 1280 px | The one container for public pages: landing, sign-in, register, invite, consent. Use `<Container>` |
+| `--container-page` (`max-w-page`) | 1440 px | The one container for public pages: landing, sign-in, register, invite, consent. Use `<Container>` |
 | `--gutter` (`px-gutter`) | 24 px, 32 px from 1024 px | The container's side padding |
 | `--container-app` (`max-w-app`) | 1400 px | App pages: the space beside the menu, up to this width. AppShell applies it; pages don't add their own cap |
 | `--measure` (`max-w-measure`) | 720 px | Forms, detail pages and running text |
