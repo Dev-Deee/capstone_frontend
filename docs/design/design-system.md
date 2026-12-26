@@ -5,7 +5,9 @@ Tailwind in `tailwind.config.js`. Components are in `components/ds/`. Every comp
 on the dev-only page **`/design`** (`npm run dev`, then open `/design`). Production builds don't serve it.
 
 D2 adds the system and changes no screen. Screens move onto it in D3 (shell) and D4 (screens by
-role), and A9's new screens are built on it. Until a screen moves, it keeps the older palette in
+role), and A9's new screens are built on it. **D3** moved the dashboard shell (`app/dashboard/layout.tsx`) onto
+`AppShell`: light sidebar, switcher at the top, the phone "Open menu" drawer kept. Screenshots are in
+`docs/design/shell/`. Until a screen moves, it keeps the older palette in
 `app/palette.css`. When the last one has moved, that palette goes.
 
 ## Rules in one list

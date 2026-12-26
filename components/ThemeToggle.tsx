@@ -19,8 +19,8 @@ export default function ThemeToggle({ tone = "page" }: { tone?: "page" | "onDark
   const track =
     tone === "onDark"
       ? "bg-white/10 ring-1 ring-white/15"
-      : "bg-gray-100 ring-1 ring-gray-200";
-  const icon = tone === "onDark" ? "text-blue-100/70" : "text-gray-500";
+      : "bg-canvas ring-1 ring-edge";
+  const icon = tone === "onDark" ? "text-blue-100/70" : "text-fg-muted";
 
   return (
     <button
@@ -30,7 +30,7 @@ export default function ThemeToggle({ tone = "page" }: { tone?: "page" | "onDark
       aria-label="Dark mode"
       title={dark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={toggle}
-      className={`relative inline-flex h-7 w-[52px] shrink-0 items-center rounded-full transition-colors ${track}`}
+      className={`relative inline-flex h-7 w-[52px] shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${track}`}
     >
       <span className={`absolute left-1.5 ${icon}`} aria-hidden="true">
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -43,7 +43,7 @@ export default function ThemeToggle({ tone = "page" }: { tone?: "page" | "onDark
         </svg>
       </span>
       <span
-        className={`relative z-10 h-5 w-5 rounded-full bg-blue-600 shadow transition-transform motion-reduce:transition-none ${
+        className={`relative z-10 h-5 w-5 rounded-full bg-accent transition-transform motion-reduce:transition-none ${
           theme === null ? "opacity-0" : dark ? "translate-x-[27px]" : "translate-x-1"
         }`}
       />
