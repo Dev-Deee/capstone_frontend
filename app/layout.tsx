@@ -33,7 +33,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
-      <body className="font-sans">
+      {/* suppressHydrationWarning on <body>: extensions such as Grammarly add attributes to it before React hydrates. */}
+      <body className="font-sans" suppressHydrationWarning>
         <AuthProvider>{children}</AuthProvider>
         <ServiceWorkerRegistrar />
       </body>
