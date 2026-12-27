@@ -2,10 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { studentAttendanceApi } from "@/lib/api";
-import TabBar from "@/components/TabBar";
 import StatusBadge from "@/components/AttendanceStatusBadge";
 import { useCohortParam } from "@/components/student/CohortSwitcher";
 import { AskAboutThis, useMyQuestions, withinWindow } from "@/components/disputes/Disputes";
+import { Banner, Cell, DataTable, EmptyState, HeadCell, Row, SkeletonRows, Skeleton, THead, Tabs } from "@/components/ds";
 
 interface Summary {
   totalDays: number;
@@ -34,10 +34,10 @@ type Tier = "daily" | "class";
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
-    <div className="bg-surface rounded-xl border border-gray-200 shadow-sm p-4 flex flex-col gap-1">
-      <span className="text-xs font-medium text-gray-400 uppercase tracking-wide">{label}</span>
-      <span className="text-2xl font-semibold text-gray-900">{value}</span>
-      {sub && <span className="text-xs text-gray-400">{sub}</span>}
+    <div className="flex flex-col gap-1 rounded-card border border-line bg-panel p-4">
+      <span className="text-xs font-medium text-fg-muted">{label}</span>
+      <span className="text-2xl font-semibold tabular-nums text-fg">{value}</span>
+      {sub && <span className="text-xs text-fg-subtle">{sub}</span>}
     </div>
   );
 }
@@ -79,13 +79,19 @@ export default function StudentAttendanceSection() {
   }, [cohort]);
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64 text-gray-400 text-sm">Loading…</div>;
+    return (
+      <div aria-busy="true" className="space-y-6">
+        <p className="sr-only">Loading…</p>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[0, 1, 2, 3].map((k) => <Skeleton key={k} className="h-24 rounded-card" />)}
+        </div>
+        <SkeletonRows rows={4} />
+      </div>
+    );
   }
 
   if (error) {
-    return (
-      <div className="text-sm rounded-lg px-3 py-2 border bg-red-50 text-red-700 border-red-100">{error}</div>
-    );
+    return <Banner tone="danger">{error}</Banner>;
   }
 
   // Class rate counts LATE as attended (same rule as the daily summary) and
@@ -94,23 +100,25 @@ export default function StudentAttendanceSection() {
   const classAttended = closedClasses.filter((c) => c.status === "PRESENT" || c.status === "LATE").length;
   const classRate = closedClasses.length ? Math.round((classAttended * 100) / closedClasses.length) : 0;
 
+  const isOpen = classes.some((c) => c.status === "OPEN");
+
   return (
     <div>
-      {summary && <p className="text-sm text-gray-400 mb-4">{summary.cohortName}</p>}
+      {summary && <p className="mb-4 text-sm text-fg-muted">{summary.cohortName}</p>}
 
-      <TabBar
+      <Tabs
+        label="Attendance"
         tabs={[
-          { id: "daily", label: "Daily Check-In" },
-          { id: "class", label: "Class Attendance", live: classes.some((c) => c.status === "OPEN") },
+          { id: "daily" as Tier, label: "Daily Check-In" },
+          { id: "class" as Tier, label: <>Class Attendance{isOpen && <span className="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-success align-middle" aria-label="live" />}</> },
         ]}
-        active={tier}
-        onChange={(id) => setTier(id as Tier)}
-      />
-
+        value={tier}
+        onChange={setTier}
+      >
       {tier === "daily" && (
         <>
           {summary && (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
               <StatCard label="Total Days" value={summary.totalDays} />
               <StatCard label="Present" value={summary.daysPresent} />
               <StatCard label="Absent" value={summary.daysAbsent} />
@@ -118,88 +126,89 @@ export default function StudentAttendanceSection() {
             </div>
           )}
 
-          <div className="bg-surface rounded-xl border border-gray-200 shadow-sm p-4">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Daily check-ins</h2>
-            {daily.length === 0 ? (
-              <p className="text-sm text-gray-400">No resumption days recorded yet.</p>
-            ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-gray-400 border-b border-gray-100">
-                    <th className="pb-2 font-medium">Date</th>
-                    <th className="pb-2 font-medium">Status</th>
-                    <th className="pb-2 font-medium text-right">Checked in</th>
-                    <th className="pb-2 font-medium text-right"><span className="sr-only">Questions</span></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  {daily.map((entry) => (
-                    <tr key={entry.sessionPublicId}>
-                      <td className="py-2 text-gray-700">{formatDate(entry.date)}</td>
-                      <td className="py-2"><StatusBadge status={entry.status} /></td>
-                      <td className="py-2 text-gray-400 text-xs text-right">{formatTime(entry.checkedInAt)}</td>
-                      <td className="py-2 text-right">
-                        {(questions.byItem.has(entry.sessionPublicId) || askable(entry.status, entry.date)) && (
-                          <AskAboutThis kind="DAILY_CHECK_IN" itemPublicId={entry.sessionPublicId}
-                            what={`Daily check-in on ${formatDate(entry.date)}`} current={entry.status}
-                            existing={questions.byItem.get(entry.sessionPublicId)} onAsked={questions.reload} />
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <h2 className="mb-3 text-base font-semibold text-fg">Daily check-ins</h2>
+          {daily.length === 0 ? (
+            <div className="rounded-card border border-line bg-panel">
+              <EmptyState title="No resumption days recorded yet." />
+            </div>
+          ) : (
+            <DataTable caption="Your daily check-ins">
+              <THead>
+                <tr>
+                  <HeadCell>Date</HeadCell>
+                  <HeadCell>Status</HeadCell>
+                  <HeadCell align="right" hideOnPhone>Checked in</HeadCell>
+                  <HeadCell align="right"><span className="sr-only">Questions</span></HeadCell>
+                </tr>
+              </THead>
+              <tbody>
+                {daily.map((entry) => (
+                  <Row key={entry.sessionPublicId}>
+                    <Cell className="whitespace-nowrap">{formatDate(entry.date)}</Cell>
+                    <Cell><StatusBadge status={entry.status} /></Cell>
+                    <Cell align="right" hideOnPhone className="text-xs tabular-nums text-fg-muted">{formatTime(entry.checkedInAt)}</Cell>
+                    <Cell align="right">
+                      {(questions.byItem.has(entry.sessionPublicId) || askable(entry.status, entry.date)) && (
+                        <AskAboutThis kind="DAILY_CHECK_IN" itemPublicId={entry.sessionPublicId}
+                          what={`Daily check-in on ${formatDate(entry.date)}`} current={entry.status}
+                          existing={questions.byItem.get(entry.sessionPublicId)} onAsked={questions.reload} />
+                      )}
+                    </Cell>
+                  </Row>
+                ))}
+              </tbody>
+            </DataTable>
+          )}
         </>
       )}
 
       {tier === "class" && (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+          <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
             <StatCard label="Classes" value={closedClasses.length} />
             <StatCard label="Attended" value={classAttended} />
             <StatCard label="Missed" value={closedClasses.length - classAttended} />
             <StatCard label="Rate" value={`${classRate}%`} sub={`${classAttended} of ${closedClasses.length} classes`} />
           </div>
 
-          <div className="bg-surface rounded-xl border border-gray-200 shadow-sm p-4">
-            <h2 className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Class sessions</h2>
-            {classes.length === 0 ? (
-              <p className="text-sm text-gray-400">No class sessions recorded yet.</p>
-            ) : (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-gray-400 border-b border-gray-100">
-                    <th className="pb-2 font-medium">Date</th>
-                    <th className="pb-2 font-medium">Subject</th>
-                    <th className="pb-2 font-medium">Status</th>
-                    <th className="pb-2 font-medium text-right">Marked</th>
-                    <th className="pb-2 font-medium text-right"><span className="sr-only">Questions</span></th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  {classes.map((entry) => (
-                    <tr key={entry.sessionPublicId}>
-                      <td className="py-2 text-gray-700">{formatDate(entry.date)}</td>
-                      <td className="py-2 text-gray-700">{entry.subjectName}</td>
-                      <td className="py-2"><StatusBadge status={entry.status} /></td>
-                      <td className="py-2 text-gray-400 text-xs text-right">{formatTime(entry.markedAt)}</td>
-                      <td className="py-2 text-right">
-                        {(questions.byItem.has(entry.sessionPublicId) || askable(entry.status, entry.date)) && (
-                          <AskAboutThis kind="CLASS_ATTENDANCE" itemPublicId={entry.sessionPublicId}
-                            what={`${entry.subjectName} on ${formatDate(entry.date)}`} current={entry.status}
-                            existing={questions.byItem.get(entry.sessionPublicId)} onAsked={questions.reload} />
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </div>
+          <h2 className="mb-3 text-base font-semibold text-fg">Class sessions</h2>
+          {classes.length === 0 ? (
+            <div className="rounded-card border border-line bg-panel">
+              <EmptyState title="No class sessions recorded yet." />
+            </div>
+          ) : (
+            <DataTable caption="Your class sessions">
+              <THead>
+                <tr>
+                  <HeadCell>Date</HeadCell>
+                  <HeadCell>Subject</HeadCell>
+                  <HeadCell>Status</HeadCell>
+                  <HeadCell align="right" hideOnPhone>Marked</HeadCell>
+                  <HeadCell align="right"><span className="sr-only">Questions</span></HeadCell>
+                </tr>
+              </THead>
+              <tbody>
+                {classes.map((entry) => (
+                  <Row key={entry.sessionPublicId}>
+                    <Cell className="whitespace-nowrap">{formatDate(entry.date)}</Cell>
+                    <Cell>{entry.subjectName}</Cell>
+                    <Cell><StatusBadge status={entry.status} /></Cell>
+                    <Cell align="right" hideOnPhone className="text-xs tabular-nums text-fg-muted">{formatTime(entry.markedAt)}</Cell>
+                    <Cell align="right">
+                      {(questions.byItem.has(entry.sessionPublicId) || askable(entry.status, entry.date)) && (
+                        <AskAboutThis kind="CLASS_ATTENDANCE" itemPublicId={entry.sessionPublicId}
+                          what={`${entry.subjectName} on ${formatDate(entry.date)}`} current={entry.status}
+                          existing={questions.byItem.get(entry.sessionPublicId)} onAsked={questions.reload} />
+                      )}
+                    </Cell>
+                  </Row>
+                ))}
+              </tbody>
+            </DataTable>
+          )}
         </>
       )}
+      </Tabs>
     </div>
   );
 }

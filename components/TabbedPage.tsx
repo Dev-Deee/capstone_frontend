@@ -2,8 +2,7 @@
 
 import { Suspense, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import TabBar from "@/components/TabBar";
-import PageHeader from "@/components/PageHeader";
+import { PageHeader, Skeleton, Tabs as TabStrip } from "@/components/ds";
 
 export type Tab = { id: string; label: string; content: ReactNode };
 
@@ -24,22 +23,24 @@ function Tabs({ title, description, eyebrow, tabs, toolbar }: Props) {
     <div className="p-6">
       <PageHeader eyebrow={eyebrow} title={title} description={description} />
       {toolbar}
-      <TabBar
+      <TabStrip
+        label={title}
         tabs={tabs}
-        active={active.id}
+        value={active.id}
         onChange={(id) => {
           const cohort = params.get("cohort");
           router.replace(`${pathname}?tab=${id}${cohort ? `&cohort=${encodeURIComponent(cohort)}` : ""}`);
         }}
-      />
-      {active.content}
+      >
+        {active.content}
+      </TabStrip>
     </div>
   );
 }
 
 export default function TabbedPage(props: Props) {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-gray-400">Loading…</div>}>
+    <Suspense fallback={<div className="space-y-3 p-6" aria-busy="true"><p className="sr-only">Loading…</p><Skeleton className="h-7 w-48" /><Skeleton className="h-4 w-80" /></div>}>
       <Tabs {...props} />
     </Suspense>
   );

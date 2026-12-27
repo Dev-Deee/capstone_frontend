@@ -124,5 +124,11 @@ test("the attendance QR link opens for a student", async ({ as, request, school,
   test.skip(!qr, "session response has no QR token field");
   const s = await as("student2", `/attend/session/${qr}`);
   await expect(s.getByText(school.cohortName).first()).toBeVisible();
+  // The typed code is large and monospaced, so it can be checked against the screen at a glance.
+  const box = s.getByPlaceholder("Enter the code shown on screen");
+  await box.fill("123456");
+  const look = await box.evaluate((el) => { const c = getComputedStyle(el); return { size: parseFloat(c.fontSize), font: c.fontFamily }; });
+  expect(look.size, "code box font size (px)").toBeGreaterThanOrEqual(20);
+  expect(look.font, "code box font").toMatch(/mono/i);
   await ok(request, t, "PATCH", `/api/sessions/${opened.publicId}/close`);
 });
