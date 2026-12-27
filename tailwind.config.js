@@ -30,6 +30,8 @@ module.exports = {
           "danger", "danger-hover", "danger-tint", "on-danger", "scrim",
         ].map((t) => [t, `rgb(var(--c-${t}) / <alpha-value>)`])),
       },
+      maxWidth: { page: "var(--container-page)", app: "var(--container-app)", measure: "var(--measure)" },
+      spacing: { gutter: "var(--gutter)" },
       borderRadius: { control: "var(--radius-control)", card: "var(--radius-card)" },
       boxShadow: { overlay: "var(--shadow-overlay)" },
       transitionDuration: { fast: "var(--motion-fast)", base: "var(--motion-base)" },

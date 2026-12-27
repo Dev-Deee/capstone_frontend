@@ -63,7 +63,7 @@ export function AtRiskList({ basePath }: { basePath: string }) {
     && (!subject || f.subjectPublicId === subject));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <PageHeader
         title="At-risk attendance"
         description="Students whose attendance has a pattern worth a look. Students don't see these. A flag stays until someone resolves it."
@@ -188,18 +188,18 @@ export function AtRiskDetail({ publicId, basePath }: { publicId: string; basePat
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+      <div className="max-w-measure space-y-6 p-4 sm:p-6">
         <PageHeader title="At-risk flag" actions={back} />
         <Banner tone="danger" title="Couldn't load this flag">{loadError}</Banner>
       </div>
     );
   }
-  if (!flag) return <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6"><SkeletonRows rows={5} /></div>;
+  if (!flag) return <div className="max-w-measure space-y-6 p-4 sm:p-6"><SkeletonRows rows={5} /></div>;
 
   const noteTooLong = note.length > 1000;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+    <div className="max-w-measure space-y-6 p-4 sm:p-6">
       <PageHeader title={flag.studentName} description={where(flag)} actions={back} />
 
       {done && <Banner tone="success">{done}</Banner>}

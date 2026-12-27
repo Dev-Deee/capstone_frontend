@@ -91,7 +91,7 @@ export function AppShell({ brand, switcher, nav, current, account, topBarExtra, 
       </aside>
 
       <main className="md:pl-64">
-        <div className={contentClassName ?? "mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8"}>{children}</div>
+        <div className={contentClassName ?? "mx-auto max-w-app px-gutter py-6 md:py-8"}>{children}</div>
       </main>
     </div>
   );

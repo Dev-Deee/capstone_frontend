@@ -197,7 +197,7 @@ export function AskAboutThis({ kind, itemPublicId, what, current, existing, onAs
 export function MyQuestionsList() {
   const { mine } = useMyQuestions();
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <PageHeader title="My questions"
         description="Questions you've asked about your attendance or grades. Ask from a class, a daily check-in or a released grade, within 14 days." />
       {mine === null && <SkeletonRows rows={4} />}
@@ -258,16 +258,16 @@ export function MyQuestionDetail({ publicId }: { publicId: string }) {
   const back = <Link href={STUDENT_BASE} className={buttonClasses("quiet", "compact")}>Back to my questions</Link>;
   if (loadError) {
     return (
-      <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+      <div className="max-w-measure space-y-6 p-4 sm:p-6">
         <PageHeader title="Question" actions={back} />
         <Banner tone="danger" title="Couldn't load this question">{loadError}</Banner>
       </div>
     );
   }
-  if (!d) return <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6"><SkeletonRows rows={4} /></div>;
+  if (!d) return <div className="max-w-measure space-y-6 p-4 sm:p-6"><SkeletonRows rows={4} /></div>;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+    <div className="max-w-measure space-y-6 p-4 sm:p-6">
       <PageHeader title={about(d)} description={KIND_LABEL[d.kind]} actions={back} />
       {error && <Banner tone="danger" title="That didn't work">{error}</Banner>}
 
@@ -388,7 +388,7 @@ export function DisputeList({ basePath }: { basePath: string }) {
     && (!kind || d.kind === kind) && (!cohort || d.cohortPublicId === cohort));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <PageHeader title="Disputes"
         description="Students asking about an attendance record or a grade. Upholding corrects the record; an answer is final." />
       {error && <Banner tone="danger" title="Couldn't load the disputes">{error}</Banner>}
@@ -507,13 +507,13 @@ export function DisputeDetail({ publicId, basePath }: { publicId: string; basePa
   const back = <Link href={basePath} className={buttonClasses("quiet", "compact")}>Back to disputes</Link>;
   if (loadError) {
     return (
-      <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+      <div className="max-w-measure space-y-6 p-4 sm:p-6">
         <PageHeader title="Dispute" actions={back} />
         <Banner tone="danger" title="Couldn't load this dispute">{loadError}</Banner>
       </div>
     );
   }
-  if (!d) return <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6"><SkeletonRows rows={5} /></div>;
+  if (!d) return <div className="max-w-measure space-y-6 p-4 sm:p-6"><SkeletonRows rows={5} /></div>;
 
   const noteTooLong = note.length > MAX_NOTE;
   const grade = d.kind === "GRADE";
@@ -535,7 +535,7 @@ export function DisputeDetail({ publicId, basePath }: { publicId: string; basePa
   const uphold = upholdBody();
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+    <div className="max-w-measure space-y-6 p-4 sm:p-6">
       <PageHeader title={d.studentName} description={`${about(d)} · ${KIND_LABEL[d.kind]} · ${d.cohortName}`} actions={back} />
       {done && <Banner tone="success">{done}</Banner>}
       {error && <Banner tone="danger" title="That didn't work">{error}</Banner>}

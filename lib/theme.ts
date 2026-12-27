@@ -1,15 +1,15 @@
-// Light / dark theme. The choice is per browser (localStorage); with no choice
-// saved, the operating system's setting decides. `.dark` on <html> switches
-// the palette (app/palette.css) for the whole app.
+// Light / dark theme. Light is the default; dark only when the person has
+// chosen it (saved per browser in localStorage). The operating system's
+// setting is not followed. `.dark` on <html> switches the palette for the
+// whole app.
 
 export type Theme = "light" | "dark";
 export const THEME_KEY = "cadence-theme";
 
-// Runs inline in <head>, before first paint, so a dark-mode user never sees a
-// white flash. Kept tiny and dependency-free; storage can throw (private mode).
+// Runs inline in <head>, before first paint, so someone who chose dark never
+// sees a white flash. Kept tiny and dependency-free; storage can throw (private mode).
 export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");` +
-  `var d=t?t==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;` +
-  `document.documentElement.classList.toggle("dark",d);}catch(e){}})();`;
+  `document.documentElement.classList.toggle("dark",t==="dark");}catch(e){}})();`;
 
 export function currentTheme(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";

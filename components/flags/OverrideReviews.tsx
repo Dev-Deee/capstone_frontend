@@ -57,7 +57,7 @@ export function OverrideReviewList({ basePath, platform = false }: { basePath: s
   const resolvedCount = (flags ?? []).filter((f) => f.status === "RESOLVED").length;
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <PageHeader
         title="Override reviews"
         description={platform
@@ -163,21 +163,21 @@ export function OverrideReviewDetail({ publicId, basePath, platform = false }: {
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+      <div className="max-w-measure space-y-6 p-4 sm:p-6">
         <PageHeader title="Override review" actions={back} />
         <Banner tone="danger" title="Couldn't load this review">{loadError}</Banner>
       </div>
     );
   }
   if (!flag) {
-    return <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6"><SkeletonRows rows={5} /></div>;
+    return <div className="max-w-measure space-y-6 p-4 sm:p-6"><SkeletonRows rows={5} /></div>;
   }
 
   const partial = flag.ratePercent == null;
   const noteTooLong = note.length > 2000;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6">
+    <div className="max-w-measure space-y-6 p-4 sm:p-6">
       <PageHeader
         title={`Override review: ${flag.facilitatorName}`}
         description={platform ? flag.institutionName : `Flagged ${day(flag.createdAt)}`}

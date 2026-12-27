@@ -5,6 +5,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Full-bleed panels whose content lines up with the page container's edges
+   (the sign-in page's two halves). */
+@layer utilities {
+  .pl-container-edge { padding-left: max(var(--gutter), calc((100vw - var(--container-page)) / 2 + var(--gutter))); }
+  .pr-container-edge { padding-right: max(var(--gutter), calc((100vw - var(--container-page)) / 2 + var(--gutter))); }
+}
+
 body {
   color: rgb(var(--ink));
   background: rgb(var(--surface));

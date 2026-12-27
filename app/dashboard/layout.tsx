@@ -235,7 +235,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       account={account}
       topBarExtra={<NotificationBell unread={unread} />}
       headerExtra={<NotificationBell unread={unread} />}
-      contentClassName="mx-auto w-full max-w-6xl pb-10 md:px-4 md:pt-4"
+      contentClassName="mx-auto w-full max-w-app pb-10 md:pt-4"
     >
       {children}
     </AppShell>

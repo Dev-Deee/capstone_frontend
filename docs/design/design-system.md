@@ -39,10 +39,24 @@ role), and A9's new screens are built on it. **D3** moved the dashboard shell (`
 | `on-accent` | white | Text on the accent |
 | `success`, `warning`, `danger` | `#15803D`, `#A16207`, `#B91C1C` | Status text, with `-tint` backgrounds |
 
-**Dark** (`.dark` on `<html>`, from today's toggle) has a value for every token. Every text token
+**Dark** (`.dark` on `<html>`, from the toggle) has a value for every token. Every text token
 passes 4.5:1 on dark panels, and edges pass 3.5:1. In dark the accent is light (`#8AA6F2`), so
 `on-accent` is dark. Dark has token-level support only: it isn't designed or reviewed screen by
 screen. Use the tokens and dark comes for free; never write `dark:` classes in new code.
+
+**Theme default:** light. Dark applies only when the person has chosen it with the toggle (saved per
+browser). The operating system's setting is not followed.
+
+**Layout width** (`app/tokens.css`; checked by `e2e/features/layout-width.spec.ts`):
+
+| Token (Tailwind name) | Value | Use |
+|---|---|---|
+| `--container-page` (`max-w-page`) | 1440 px | The one container for public pages: landing, sign-in, register, invite, consent. Use `<Container>` |
+| `--gutter` (`px-gutter`) | 24 px, 32 px from 1024 px | The container's side padding |
+| `--container-app` (`max-w-app`) | 1400 px | App pages: the space beside the menu, up to this width. AppShell applies it; pages don't add their own cap |
+| `--measure` (`max-w-measure`) | 720 px | Forms, detail pages and running text |
+
+Tables and lists take the full width they're given. Don't put `max-w-5xl`-style caps on app pages.
 
 **Type scale** (size/line height): `text-xs` 12/16 for hints and metadata; `text-sm` 14/20 for body;
 `text-base` 16/24; `text-xl` 20/28 for section titles; `text-2xl` 24/32 for page titles; `text-display`

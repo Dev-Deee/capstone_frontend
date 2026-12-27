@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Logo from "./Logo";
+import { Container } from "@/components/ds";
 
 // Sticky header that gains a hairline and soft blur once the page scrolls.
 export default function SiteHeader() {
@@ -18,7 +19,7 @@ export default function SiteHeader() {
     <header className={`sticky top-0 z-40 transition-[background-color,box-shadow,border-color] duration-300 ${
       scrolled ? "border-b border-gray-200/70 bg-surface/80 backdrop-blur-md" : "border-b border-transparent bg-surface"
     }`}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+      <Container className="flex h-16 items-center justify-between">
         <Logo />
         <nav className="flex items-center gap-2 sm:gap-4">
           <Link href="/login" className="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900">
@@ -31,7 +32,7 @@ export default function SiteHeader() {
             Create your institution
           </Link>
         </nav>
-      </div>
+      </Container>
     </header>
   );
 }

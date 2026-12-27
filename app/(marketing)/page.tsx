@@ -2,6 +2,7 @@ import Link from "next/link";
 import Reveal from "@/components/marketing/Reveal";
 import StartForm from "@/components/marketing/StartForm";
 import CheckInGlimpse from "@/components/marketing/CheckInGlimpse";
+import { Container } from "@/components/ds";
 
 const PILLARS = [
   {
@@ -44,15 +45,15 @@ export default function LandingPage() {
       {/* Hero */}
       <section className="relative overflow-hidden">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(60%_60%_at_70%_0%,rgba(37,99,235,0.08),transparent_70%)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 pb-24 pt-16 sm:pt-24 lg:grid-cols-[1.1fr_0.9fr]">
+        <Container className="relative grid items-center gap-16 pb-24 pt-16 sm:pt-24 lg:grid-cols-[1.1fr_1fr] xl:gap-24 2xl:grid-cols-[1fr_1.1fr]">
           <div className="rise-in">
             <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-blue-600">Academic operations</p>
-            <h1 className="mt-5 font-display text-[52px] leading-[1.02] tracking-[-0.01em] text-gray-900 sm:text-[68px] lg:text-[76px]">
+            <h1 className="mt-5 font-display text-[52px] leading-[1.02] tracking-[-0.01em] text-gray-900 sm:text-[72px] lg:text-[88px] xl:text-[104px] 2xl:text-[120px]">
               Every class,
               <br />
               <span className="italic text-blue-700">accounted for.</span>
             </h1>
-            <p className="mt-6 max-w-lg text-[17px] leading-relaxed text-gray-600">
+            <p className="mt-6 max-w-xl text-[17px] leading-relaxed text-gray-600 lg:text-lg 2xl:text-xl">
               Cadence runs the daily rhythm of cohort-based programmes — check-in, class attendance,
               coursework, and the people behind them — in one calm, auditable place.
             </p>
@@ -67,12 +68,12 @@ export default function LandingPage() {
           <div className="rise-in" style={{ animationDelay: "120ms" }}>
             <CheckInGlimpse />
           </div>
-        </div>
+        </Container>
       </section>
 
       {/* What it does */}
       <section className="border-t border-gray-100 bg-gray-50/60">
-        <div className="mx-auto max-w-6xl px-6 py-24">
+        <Container className="py-24">
           <Reveal className="max-w-2xl">
             <h2 className="font-display text-[40px] leading-[1.1] text-gray-900 sm:text-[48px]">
               The work of running a programme, in its proper place.
@@ -81,21 +82,21 @@ export default function LandingPage() {
               Four things every cohort needs done well, every day — without the spreadsheets.
             </p>
           </Reveal>
-          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 sm:grid-cols-2">
+          <div className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 sm:grid-cols-2 xl:grid-cols-4">
             {PILLARS.map((p, i) => (
-              <Reveal key={p.n} delay={i * 80} className="group bg-surface p-8 transition-colors duration-300 hover:bg-blue-50/40 sm:p-10">
+              <Reveal key={p.n} delay={i * 80} className="group bg-surface p-8 transition-colors duration-300 hover:bg-blue-50/40 sm:p-10 xl:p-8">
                 <p className="font-display text-[28px] leading-none text-blue-600/70 transition-colors duration-300 group-hover:text-blue-600">{p.n}</p>
                 <h3 className="mt-6 text-lg font-semibold tracking-tight text-gray-900">{p.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-gray-600">{p.body}</p>
               </Reveal>
             ))}
           </div>
-        </div>
+        </Container>
       </section>
 
       {/* How it works */}
       <section className="border-t border-gray-100">
-        <div className="mx-auto max-w-6xl px-6 py-24">
+        <Container className="py-24">
           <Reveal className="max-w-2xl">
             <h2 className="font-display text-[40px] leading-[1.1] text-gray-900 sm:text-[48px]">Up and running in an afternoon.</h2>
           </Reveal>
@@ -111,12 +112,12 @@ export default function LandingPage() {
               </Reveal>
             ))}
           </ol>
-        </div>
+        </Container>
       </section>
 
       {/* Principles */}
-      <section className="bg-[#0c1f4a] text-white">
-        <div className="relative mx-auto max-w-6xl overflow-hidden px-6 py-24">
+      <section className="overflow-hidden bg-[#0c1f4a] text-white">
+        <Container className="relative py-24">
           <div className="pointer-events-none absolute -right-40 -top-40 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
           <Reveal className="relative max-w-2xl">
             <h2 className="font-display text-[40px] leading-[1.1] sm:text-[48px]">
@@ -131,12 +132,12 @@ export default function LandingPage() {
               </Reveal>
             ))}
           </div>
-        </div>
+        </Container>
       </section>
 
       {/* Closing call to action */}
       <section>
-        <div className="mx-auto max-w-3xl px-6 py-28 text-center">
+        <div className="mx-auto max-w-measure px-gutter py-28 text-center">
           <Reveal>
             <h2 className="font-display text-[44px] leading-[1.05] text-gray-900 sm:text-[56px]">Give your programme its rhythm.</h2>
             <p className="mx-auto mt-4 max-w-xl text-[17px] text-gray-600">

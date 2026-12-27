@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { consentApi, getAccessToken, type ConsentStatus } from "@/lib/api";
 import { homeFor, useAuth } from "@/lib/auth-context";
+import { Container } from "@/components/ds";
 import Logo from "@/components/marketing/Logo";
 import DeleteAccount from "@/components/sections/DeleteAccount";
 
@@ -101,7 +102,7 @@ function ConsentContent() {
 export default function ConsentPage() {
   return (
     <div className="min-h-screen bg-surface">
-      <header className="mx-auto flex h-16 max-w-6xl items-center px-6"><Logo /></header>
+      <Container as="header" className="flex h-16 items-center"><Logo /></Container>
       <main className="mx-auto max-w-md px-6 pb-24 pt-10">
         <Suspense fallback={<p className="text-sm text-gray-500">Loading…</p>}>
           <ConsentContent />

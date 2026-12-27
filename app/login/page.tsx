@@ -68,7 +68,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen grid lg:grid-cols-[1.05fr_1fr] bg-surface">
       {/* ── Brand panel ─────────────────────────────────────────────── */}
-      <aside className="relative overflow-hidden bg-[#0c1f4a] text-white px-6 py-8 sm:px-10 lg:px-14 lg:py-12 flex flex-col">
+      <aside className="relative overflow-hidden bg-[#0c1f4a] text-white px-6 py-8 sm:px-10 lg:pl-container-edge lg:pr-14 lg:py-12 flex flex-col">
         {/* Depth: soft light, fine grid, concentric rings */}
         <div className="pointer-events-none absolute -top-40 -left-32 h-[520px] w-[520px] rounded-full bg-blue-500/30 blur-3xl" />
         <div
@@ -130,7 +130,7 @@ export default function LoginPage() {
       </aside>
 
       {/* ── Sign-in ─────────────────────────────────────────────────── */}
-      <main className="flex items-center justify-center px-6 py-12 sm:px-10">
+      <main className="flex items-center justify-center px-6 py-12 sm:px-10 lg:justify-end lg:pl-14 lg:pr-container-edge">
         <div className="w-full max-w-[400px] rise-in" style={{ animationDelay: "80ms" }}>
           <h1 className="font-display text-[40px] leading-none text-gray-900">Welcome back</h1>
           <p className="mt-3 text-[15px] text-gray-500">Sign in to your Cadence workspace.</p>
