@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { BiometricChallenge, CheckInAssertion, CheckInRecord } from "@/lib/api";
 import { BiometricError, signCheckIn } from "@/lib/webauthn";
+import { Banner, Button } from "@/components/ds";
 
 type Phase = "ready" | "working" | "cancelled" | "unavailable" | "rejected" | "network";
 
@@ -63,22 +64,15 @@ export default function BiometricCheckIn({
   const note = phase === "ready" || phase === "working" ? null : NOTE[phase];
 
   return (
-    <div className="space-y-3">
-      <div className="text-sm rounded-lg px-3 py-2 border bg-blue-50 text-blue-800 border-blue-100">
+    <div className="space-y-4">
+      <Banner tone="info">
         Code accepted. Confirm it&apos;s you with your fingerprint or Face ID to finish checking in.
-      </div>
-      {note && (
-        <div className="text-sm rounded-lg px-3 py-2 border bg-amber-50 text-amber-800 border-amber-100">{note}</div>
-      )}
-      <button
-        type="button"
-        onClick={attempt}
-        disabled={phase === "working"}
-        className="w-full bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
-      >
+      </Banner>
+      {note && <Banner tone="warning">{note}</Banner>}
+      <Button onClick={attempt} loading={phase === "working"} className="h-12 w-full text-base">
         {phase === "working" ? "Waiting for your device…" : phase === "ready" ? "Confirm with fingerprint / Face ID" : "Try again"}
-      </button>
-      <p className="text-xs text-gray-400">
+      </Button>
+      <p className="text-xs text-fg-subtle">
         Your fingerprint or face never leaves your device — Cadence only receives a signed confirmation.
       </p>
     </div>

@@ -4,8 +4,13 @@ import { forwardRef } from "react";
 import { cx, focusRing } from "./cx";
 import { useField } from "./Field";
 
+// A size class passed in replaces the default text-sm. Tailwind emits .text-sm after .text-2xl,
+// so with both on the element text-sm would win.
+const TEXT_SIZE = /(^|\s)text-(xs|sm|base|lg|[2-9]?xl)(\s|$)/;
+
 export const controlClasses = (invalid: boolean, className?: string) => cx(
-  "block w-full rounded-control border bg-panel px-3 text-sm text-fg placeholder:text-fg-subtle",
+  "block w-full rounded-control border bg-panel px-3 text-fg placeholder:text-fg-subtle",
+  !TEXT_SIZE.test(className ?? "") && "text-sm",
   "transition-colors duration-fast ease-calm disabled:cursor-not-allowed disabled:bg-canvas disabled:text-fg-subtle",
   invalid ? "border-danger" : "border-edge hover:border-fg-muted",
   focusRing, className,

@@ -7,6 +7,7 @@ import { useCohortParam } from "@/components/student/CohortSwitcher";
 import ListToolbar from "@/components/ui/ListToolbar";
 import { gradeText } from "@/lib/grading";
 import { AskAboutThis, useMyQuestions, withinWindow } from "@/components/disputes/Disputes";
+import { Badge, Banner, Button, EmptyState, Input, SkeletonRows, Textarea, cx, type Tone } from "@/components/ds";
 
 type SubmissionEntry = {
   submission: any;
@@ -45,48 +46,37 @@ function SubmitForm({ submissionPublicId, onSuccess }: SubmitFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+    <form onSubmit={handleSubmit} className="space-y-3 rounded-card border border-line bg-canvas p-4">
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={() => setMode("link")}
-          className={`text-xs px-3 py-1.5 rounded-md border ${mode === "link" ? "bg-blue-600 text-white border-blue-600" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}
-        >
+        <Button size="compact" variant={mode === "link" ? "primary" : "secondary"} aria-pressed={mode === "link"} onClick={() => setMode("link")}>
           Submit Link
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("file")}
-          className={`text-xs px-3 py-1.5 rounded-md border ${mode === "file" ? "bg-blue-600 text-white border-blue-600" : "border-gray-200 text-gray-600 hover:bg-gray-50"}`}
-        >
+        </Button>
+        <Button size="compact" variant={mode === "file" ? "primary" : "secondary"} aria-pressed={mode === "file"} onClick={() => setMode("file")}>
           Submit File
-        </button>
+        </Button>
       </div>
       {mode === "link" ? (
-        <input
+        <Input
           type="url"
           required
+          aria-label="Link to your work"
           placeholder="https://…"
           value={linkUrl}
           onChange={(e) => setLinkUrl(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       ) : (
         <input
           type="file"
           required
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="w-full text-sm text-gray-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-medium file:bg-gray-100 file:text-gray-700 hover:file:bg-gray-200"
+          aria-label="File to hand in"
+          className="w-full text-sm text-fg-muted file:mr-3 file:h-9 file:rounded-control file:border file:border-edge file:bg-panel file:px-3 file:text-sm file:font-medium file:text-fg hover:file:bg-canvas"
         />
       )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="bg-blue-600 text-white text-sm font-medium px-5 py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50"
-      >
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
+      <Button type="submit" loading={isSubmitting}>
         {isSubmitting ? "Submitting…" : "Submit"}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -119,35 +109,32 @@ function ExtensionForm({ submissionPublicId, onSuccess }: ExtensionFormProps) {
   }
 
   if (success) {
-    return <p className="text-xs text-green-700 mt-2">Extension request submitted.</p>;
+    return <p role="status" className="mt-2 text-xs text-success">Extension request submitted.</p>;
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-2 rounded-xl border border-gray-200 bg-gray-50 p-4">
-      <p className="text-xs font-medium text-gray-600">Ask for more time — your facilitator decides</p>
-      <input
+    <form onSubmit={handleSubmit} className="space-y-3 rounded-card border border-line bg-canvas p-4">
+      <p className="text-sm font-medium text-fg">Ask for more time — your facilitator decides</p>
+      <Input
         type="datetime-local"
         required
+        aria-label="New deadline you're asking for"
         value={requestedNewDeadline}
         onChange={(e) => setRequestedNewDeadline(e.target.value)}
-        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
-      <textarea
+      <Textarea
         required
+        aria-label="Reason"
         placeholder="Reason for extension…"
         value={reason}
         onChange={(e) => setReason(e.target.value)}
         rows={2}
-        className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm bg-surface focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+        className="resize-none"
       />
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="bg-blue-600 text-white text-sm font-medium px-4 py-1.5 rounded-lg hover:bg-blue-700 disabled:opacity-50"
-      >
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
+      <Button type="submit" loading={isSubmitting}>
         {isSubmitting ? "Sending…" : "Send Request"}
-      </button>
+      </Button>
     </form>
   );
 }
@@ -188,19 +175,19 @@ function dueText(d: Date) {
   return ms >= 0 ? `Due in ${span}` : `Was due ${span} ago`;
 }
 
-const PILL: Record<string, [string, string]> = {
-  REDO: ["Needs redo", "bg-amber-100 text-amber-700"],
-  DUE: ["Due soon", "bg-amber-100 text-amber-700"],
-  NEW: ["To do", "bg-blue-100 text-blue-700"],
-  SUBMITTED: ["Submitted", "bg-green-100 text-green-700"],
-  LATE_SUBMITTED: ["Submitted late", "bg-amber-100 text-amber-700"],
-  REVIEWED: ["Reviewed", "bg-blue-100 text-blue-700"],
-  MISSED: ["Missed", "bg-red-100 text-red-700"],
+const PILL: Record<string, [string, Tone]> = {
+  REDO: ["Needs redo", "warning"],
+  DUE: ["Due soon", "warning"],
+  NEW: ["To do", "accent"],
+  SUBMITTED: ["Submitted", "success"],
+  LATE_SUBMITTED: ["Submitted late", "warning"],
+  REVIEWED: ["Reviewed", "accent"],
+  MISSED: ["Missed", "danger"],
 };
 
 function Pill({ kind }: { kind: string }) {
-  const [label, cls] = PILL[kind] ?? [kind, "bg-gray-100 text-gray-500"];
-  return <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ${cls}`}>{label}</span>;
+  const [label, tone] = PILL[kind] ?? [kind, "neutral" as Tone];
+  return <Badge tone={tone}>{label}</Badge>;
 }
 
 // ?show=redo|due|missed opens on that pile (links from reminder notifications).
@@ -239,7 +226,12 @@ export default function StudentAssignmentsSection() {
   useEffect(() => { const f = requestedFilter(show); if (f) setFilter(f); }, [show]);
 
   if (isLoading) {
-    return <div className="flex items-center justify-center h-64 text-gray-400 text-sm">Loading…</div>;
+    return (
+      <div aria-busy="true" className="rounded-card border border-line bg-panel p-4">
+        <p className="sr-only">Loading…</p>
+        <SkeletonRows rows={4} />
+      </div>
+    );
   }
 
   const q = search.trim().toLowerCase();
@@ -260,15 +252,9 @@ export default function StudentAssignmentsSection() {
 
   return (
     <div className="space-y-4">
-      {message && (
-        <div className={`text-sm rounded-lg px-3 py-2 border ${
-          message.type === "success" ? "bg-green-50 text-green-700 border-green-100" : "bg-red-50 text-red-700 border-red-100"
-        }`}>
-          {message.text}
-        </div>
-      )}
+      {message && <Banner tone={message.type === "success" ? "success" : "danger"}>{message.text}</Banner>}
 
-      <section className="rounded-2xl border border-gray-200 bg-surface shadow-sm">
+      <section className="rounded-card border border-line bg-panel">
         <ListToolbar
           count={visible.length}
           noun={visible.length === 1 ? "assignment" : "assignments"}
@@ -282,14 +268,14 @@ export default function StudentAssignmentsSection() {
           onSearch={setSearch}
           searchPlaceholder="Assignment…"
         />
-        {hint && <p className="border-b border-gray-100 px-4 py-2 text-xs text-gray-400">{hint}</p>}
+        {hint && <p className="border-b border-line px-4 py-2 text-xs text-fg-subtle">{hint}</p>}
 
         {entries.length === 0 ? (
-          <p className="p-6 text-sm text-gray-400">No assignments yet — they appear here when your facilitator publishes one.</p>
+          <EmptyState title="No assignments yet">They appear here when your facilitator publishes one.</EmptyState>
         ) : visible.length === 0 ? (
-          <p className="p-6 text-sm text-gray-400">{q ? "No assignments match." : "Nothing here."}</p>
+          <EmptyState title={q ? "No assignments match." : "Nothing here."} />
         ) : (
-          <ul className="divide-y divide-gray-100">
+          <ul className="divide-y divide-line">
             {visible.map(({ submission, assignment, group }) => {
               const due = deadlineOf(submission, assignment);
               const firstHandIn = !submission.submittedAt;
@@ -314,18 +300,18 @@ export default function StudentAssignmentsSection() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-medium text-gray-900">{assignment?.title ?? "Unknown assignment"}</h3>
+                        <h3 className="font-medium text-fg">{assignment?.title ?? "Unknown assignment"}</h3>
                         <Pill kind={pillKind} />
                       </div>
-                      {assignment?.description && <p className="mt-1 text-sm text-gray-500 line-clamp-2">{assignment.description}</p>}
+                      {assignment?.description && <p className="mt-1 line-clamp-2 max-w-measure text-sm text-fg-muted">{assignment.description}</p>}
                       {assignment?.attachmentUrl && (
                         <a href={assignment.attachmentUrl} target="_blank" rel="noopener noreferrer"
-                          className="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-lg border border-gray-200 px-2.5 py-1 text-xs text-blue-600 hover:bg-blue-50">
+                          className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-control border border-line px-2.5 py-1 text-xs text-accent hover:bg-accent-tint">
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m21 11-8.6 8.6a5 5 0 0 1-7-7l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9" /></svg>
                           <span className="truncate">{assignment.attachmentName ?? "Attachment"}</span>
                         </a>
                       )}
-                      <p className={`mt-1.5 text-xs ${group === "DUE" || redo ? "text-amber-700" : group === "MISSED" ? "text-red-600" : "text-gray-400"}`}>
+                      <p className={cx("mt-1.5 text-xs", group === "DUE" || redo ? "text-warning" : group === "MISSED" ? "text-danger" : "text-fg-subtle")}>
                         {redo
                           ? (redoOpen ? `Redo by ${new Date(submission.redoDueAt).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}`
                             : "The time to redo has passed. Ask your facilitator for more time")
@@ -340,27 +326,27 @@ export default function StudentAssignmentsSection() {
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       {canAskForTime && (
-                        <button onClick={() => setOpen(isOpenRow && open?.kind === "extension" ? null : { id: submission.publicId, kind: "extension" })}
-                          className="rounded-lg px-3 py-1.5 text-sm text-gray-500 hover:bg-gray-50 hover:text-gray-900">
+                        <Button size="compact" variant="quiet" aria-expanded={isOpenRow && open?.kind === "extension"}
+                          onClick={() => setOpen(isOpenRow && open?.kind === "extension" ? null : { id: submission.publicId, kind: "extension" })}>
                           Ask for more time
-                        </button>
+                        </Button>
                       )}
                       {canSubmit && (
-                        <button onClick={() => setOpen(isOpenRow && open?.kind === "submit" ? null : { id: submission.publicId, kind: "submit" })}
-                          className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700">
+                        <Button size="compact" aria-expanded={isOpenRow && open?.kind === "submit"}
+                          onClick={() => setOpen(isOpenRow && open?.kind === "submit" ? null : { id: submission.publicId, kind: "submit" })}>
                           {firstHandIn ? "Hand in" : redo ? `Hand in again (${resubsLeft} left)` : `Resubmit (${resubsLeft} left)`}
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
 
                   {/* The facilitator's review: a redo request at once, a grade once released */}
                   {(redo || (group === "REVIEWED" && submission.gradesReleased)) && (grade || submission.feedback) && (
-                    <div className={`mt-3 rounded-lg border px-3 py-2 ${redo ? "border-amber-200 bg-amber-50" : "border-gray-200 bg-gray-50"}`}>
-                      <p className={`text-xs font-medium ${redo ? "text-amber-800" : "text-gray-700"}`}>
+                    <div className={cx("mt-3 max-w-measure rounded-card px-3 py-2", redo ? "bg-warning-tint" : "border border-line bg-canvas")}>
+                      <p className="text-xs font-medium text-fg">
                         {redo ? "What to change" : grade ? `Grade: ${grade}` : "Feedback"}
                       </p>
-                      {submission.feedback && <p className={`mt-0.5 whitespace-pre-wrap text-sm ${redo ? "text-amber-800" : "text-gray-700"}`}>{submission.feedback}</p>}
+                      {submission.feedback && <p className="mt-0.5 whitespace-pre-wrap text-sm text-fg">{submission.feedback}</p>}
                       {/* B2: a released grade can be questioned within the window. */}
                       {!redo && (questions.byItem.has(submission.publicId) || withinWindow(assignment?.gradesReleasedAt)) && (
                         <div className="mt-2">
@@ -373,14 +359,14 @@ export default function StudentAssignmentsSection() {
                   )}
 
                   {assignment?.clarificationNote && (
-                    <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2">
-                      <p className="text-xs font-medium text-amber-800">Note from your facilitator</p>
-                      <p className="text-xs text-amber-700">{assignment.clarificationNote}</p>
+                    <div className="mt-3 max-w-measure rounded-card bg-warning-tint px-3 py-2">
+                      <p className="text-xs font-medium text-fg">Note from your facilitator</p>
+                      <p className="text-xs text-fg-muted">{assignment.clarificationNote}</p>
                     </div>
                   )}
 
                   {isOpenRow && open?.kind === "submit" && (
-                    <div className="mt-3">
+                    <div className="mt-3 max-w-measure">
                       <SubmitForm
                         submissionPublicId={submission.publicId}
                         onSuccess={() => {
@@ -393,7 +379,7 @@ export default function StudentAssignmentsSection() {
                     </div>
                   )}
                   {isOpenRow && open?.kind === "extension" && (
-                    <div className="mt-3">
+                    <div className="mt-3 max-w-measure">
                       <ExtensionForm
                         submissionPublicId={submission.publicId}
                         onSuccess={() => {

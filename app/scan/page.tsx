@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { Spinner } from "@/components/ds";
 
 function ScanRedirect() {
   const searchParams = useSearchParams();
@@ -16,8 +17,8 @@ function ScanRedirect() {
   }, [searchParams, router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <p className="text-gray-500 text-sm">Redirecting…</p>
+    <div className="flex min-h-screen items-center justify-center gap-2 bg-canvas text-sm text-fg-muted" role="status">
+      <Spinner /> Redirecting…
     </div>
   );
 }
